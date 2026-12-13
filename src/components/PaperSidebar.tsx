@@ -1,6 +1,9 @@
-import { Search } from 'lucide-react';
+import { useMemo } from 'react';
+import { ArrowUpDown, Search } from 'lucide-react';
 import { ExamPaperMeta, SubjectKey } from '../types/exam';
 import { SUBJECT_LABELS } from '../data/papersCatalog';
+import { PaceMode, PartProgress, SidebarSortMode } from '../types/timeTracking';
+import { computePaperTimeSummary, formatMinutesLabel } from '../utils/timeUtils';
 
 interface PaperSidebarProps {
   papers: ExamPaperMeta[];
@@ -10,6 +13,10 @@ interface PaperSidebarProps {
   onSelectSubject: (subject: 'ALL' | SubjectKey) => void;
   searchQuery: string;
   onChangeSearch: (q: string) => void;
+  partProgress: Record<string, PartProgress>;
+  paceMode: PaceMode;
+  sortMode: SidebarSortMode;
+  onChangeSortMode: (mode: SidebarSortMode) => void;
 }
 
 const SUBJECT_KEYS: Array<'ALL' | SubjectKey> = ['ALL', 'DLD', 'AD', 'PS', 'CSW', 'IES', 'IM'];
@@ -22,7 +29,41 @@ export function PaperSidebar({
   onSelectSubject,
   searchQuery,
   onChangeSearch,
+  partProgress,
+  paceMode,
+  sortMode,
+  onChangeSortMode,
 }: PaperSidebarProps) {
+  const enrichedPapers = useMemo(() => {
+    const withSummaries = papers.map((paper, originalIdx) => ({
+      paper,
+      originalIdx,
+      summary: computePaperTimeSummary(paper, partProgress, paceMode),
+    }));
+
+    if (sortMode === 'default') return withSummaries;
+
+    return [...withSummaries].sort((a, b) => {
+      if (sortMode === 'least-done') {
+        if (a.summary.completionPct !== b.summary.completionPct) {
+          return a.summary.completionPct - b.summary.completionPct;
+        }
+        return a.originalIdx - b.originalIdx;
+      }
+      if (sortMode === 'shortest') {
+        const aLeft = a.summary.remainingMinutes === 0 ? Infinity : a.summary.remainingMinutes;
+        const bLeft = b.summary.remainingMinutes === 0 ? Infinity : b.summary.remainingMinutes;
+        if (aLeft !== bLeft) return aLeft - bLeft;
+        return a.originalIdx - b.originalIdx;
+      }
+      // flagged
+      if (a.summary.reviewParts !== b.summary.reviewParts) {
+        return b.summary.reviewParts - a.summary.reviewParts;
+      }
+      return b.summary.remainingMinutes - a.summary.remainingMinutes;
+    });
+  }, [papers, partProgress, paceMode, sortMode]);
+
   return (
     <aside className="flex h-full w-full flex-col border-r border-slate-200 bg-white lg:w-80 xl:w-[340px]">
       <div className="border-b border-slate-200 p-3.5">
@@ -58,15 +99,33 @@ export function PaperSidebar({
             );
           })}
         </div>
+
+        <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500">
+            <ArrowUpDown className="h-3 w-3 text-slate-400" />
+            <span>Prioritize:</span>
+          </span>
+          <select
+            aria-label="Sort papers by time priority"
+            value={sortMode}
+            onChange={(e) => onChangeSortMode(e.target.value as SidebarSortMode)}
+            className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700 focus:border-blue-600 focus:outline-none"
+          >
+            <option value="default">Catalog Order</option>
+            <option value="least-done">Least Mastered</option>
+            <option value="shortest">Shortest Left</option>
+            <option value="flagged">Most Flagged</option>
+          </select>
+        </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
-        {papers.length === 0 ? (
+      <div className="flex-1 divide-y divide-slate-100 overflow-y-auto">
+        {enrichedPapers.length === 0 ? (
           <div className="p-6 text-center text-xs text-slate-500">
             No exam papers match &ldquo;{searchQuery}&rdquo;.
           </div>
         ) : (
-          papers.map((paper, index) => {
+          enrichedPapers.map(({ paper, originalIdx, summary }) => {
             const isActive = paper.id === activePaperId;
             return (
               <button
@@ -81,7 +140,7 @@ export function PaperSidebar({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
                       <span className="font-mono text-slate-400 tabular-nums">
-                        {String(index + 1).padStart(2, '0')}
+                        {String(originalIdx + 1).padStart(2, '0')}
                       </span>
                       <span>·</span>
                       <span className={isActive ? 'text-blue-700' : 'text-slate-700'}>
@@ -98,13 +157,37 @@ export function PaperSidebar({
                       {paper.shortTitle}
                     </h2>
                   </div>
-                  <span className="shrink-0 font-mono text-[11px] text-slate-500 tabular-nums">
-                    {paper.pageCount} pp.
+                  <span className="shrink-0 font-mono text-[11px] font-semibold text-slate-700 tabular-nums">
+                    {summary.remainingMinutes === 0
+                      ? 'Done'
+                      : `~${formatMinutesLabel(summary.remainingMinutes)}`}
                   </span>
                 </div>
-                <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-slate-500">
-                  {paper.coverageSummary}
-                </p>
+
+                <div className="mt-1.5 flex items-center gap-2 font-mono text-[11px] text-slate-500 tabular-nums">
+                  <span>
+                    {summary.masteredParts}/{summary.totalParts} mastered
+                  </span>
+                  {summary.reviewParts > 0 && (
+                    <>
+                      <span>·</span>
+                      <span className="font-semibold text-amber-700">
+                        {summary.reviewParts} review
+                      </span>
+                    </>
+                  )}
+                  <span>·</span>
+                  <span>{paper.pageCount} pp.</span>
+                </div>
+
+                <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className="h-full bg-blue-700 transition-transform"
+                    style={{
+                      width: `${summary.completionPct}%`,
+                    }}
+                  />
+                </div>
               </button>
             );
           })
@@ -113,3 +196,4 @@ export function PaperSidebar({
     </aside>
   );
 }
+
