@@ -1,0 +1,86 @@
+import { useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkMath from 'remark-math';
+import remarkGfm from 'remark-gfm';
+import rehypeKatex from 'rehype-katex';
+import { Check, Copy } from 'lucide-react';
+
+interface MarkdownMathProps {
+  content: string;
+  className?: string;
+}
+
+function CodeBlock({
+  className,
+  children,
+}: {
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  const [copied, setCopied] = useState(false);
+  const rawCode = String(children ?? '').replace(/\n$/, '');
+  const langMatch = /language-(\w+)/.exec(className || '');
+  const language = langMatch ? langMatch[1] : 'code';
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(rawCode);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
+
+  return (
+    <div className="my-3 overflow-hidden rounded-md border border-slate-200 bg-slate-950 font-mono text-xs text-slate-100">
+      <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-3 py-1.5">
+        <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+          {language}
+        </span>
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+        >
+          {copied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+          <span>{copied ? 'Copied' : 'Copy'}</span>
+        </button>
+      </div>
+      <pre className="overflow-x-auto p-3.5 leading-relaxed">
+        <code>{rawCode}</code>
+      </pre>
+    </div>
+  );
+}
+
+export function MarkdownMath({ content, className = '' }: MarkdownMathProps) {
+  return (
+    <div className={`exam-prose ${className}`}>
+      <ReactMarkdown
+        remarkPlugins={[remarkMath, remarkGfm]}
+        rehypePlugins={[rehypeKatex]}
+        components={{
+          code(props) {
+            const { className: codeClassName, children, ...rest } = props;
+            const text = String(children ?? '');
+            const isBlock = Boolean(codeClassName) || text.includes('\n');
+            if (!isBlock) {
+              return (
+                <code className={codeClassName} {...rest}>
+                  {children}
+                </code>
+              );
+            }
+            return <CodeBlock className={codeClassName}>{children}</CodeBlock>;
+          },
+          pre({ children }) {
+            return <>{children}</>;
+          },
+        }}
+      >
+        {content}
+      </ReactMarkdown>
+    </div>
+  );
+}
