@@ -12,7 +12,7 @@ const PORT = 3000;
 const ROOT_DIR = process.cwd();
 const ASSETS_DIR = path.join(ROOT_DIR, 'public', 'assets', 'aistudio');
 const CACHE_DIR = path.join(ROOT_DIR, '.solution-cache');
-const GEMINI_MODEL = 'gemini-4-hydrogen';
+const GEMINI_MODEL = 'gemini-2.5-flash';
 
 interface UploadedFileEntry {
   uri: string;
