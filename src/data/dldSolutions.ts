@@ -180,17 +180,10 @@ const dldJan2026Questions: QuestionSolution[] = [
         marks: 2,
         question: 'Realize $F(A,B,C,D) = \\sum m(3,4,5,6,7,11,15)$ with minimum 2-input NOR gates.',
         answerMarkdown: [
-          '- Group the zeros ($\\prod M(0,1,2,8,9,10,12,13,14)$) to get minimum POS:',
-          '  - Octet of 0s? Check $D=0$: $0,2,8,10,12,14$ are zeros ($4,6$ are 1s).',
-          '  - Quad $\\{0,1,8,9\\} \\implies B + C$.',
-          '  - Quad $\\{0,2,8,10\\} \\implies B + D$.',
-          '  - Quad $\\{8,10,12,14\\} \\implies A\' + D$.',
-          '  - Pair $\\{12,13\\} \\implies A\' + B\' + C$. Wait: $m_{11}=1, m_{15}=1$, so $m_9=0, m_{13}=0, m_{12}=0, m_{14}=0, m_8=0, m_{10}=0, m_0=0, m_1=0, m_2=0$.',
-          '  - Better zero-cover: Quad $\\{8,9,12,13\\} \\implies A\' + C$; Quad $\\{8,10,12,14\\} \\implies A\' + D$; Quad $\\{0,1,8,9\\} \\implies B+C$; Quad $\\{0,2,8,10\\} \\implies B+D$. Wait check $0,1,2,8,9,10,12,13,14$: every single zero is covered by those 4 quads! Wait: $(B+C)$ covers $0,1,8,9$; $(B+D)$ covers $0,2,8,10$; $(A\'+C)$ covers $8,9,12,13$; $(A\'+D)$ covers $8,10,12,14$.',
-          '- Factor the minimal POS:',
-          '$$F = (B+C)(B+D)(A\'+C)(A\'+D) = (B + CD)(A\' + CD) \\quad \\text{or simply } (A\' + B + \\dots)$$',
-          'Wait check $(B+CD)(A\'+CD) = A\'B + CD$! Let’s verify: minterms of $A\'B$ are $\\{4,5,6,7\\}$; minterms of $CD$ are $\\{3,7,11,15\\}$; their union is $\\{3,4,5,6,7,11,15\\}$ — exact match!',
-          '- In NOR form: $F = (B + A\'?)$ No: $F = (A\' + C)(A\' + D)(B + C)(B + D) = ((A\' + C)\' + (A\' + D)\' + (B + C)\' + (B + D)\')\'$, OR factor $F = ((A\'B)\' \\cdot (CD)\')\'$: using 2-input NORs on $F = (A\'+CD)(B+CD)$ or $(A\'B + CD) = ((A + B\')\' + (C\' + D\')\' )\'$ requires just 2-input NOR gates plus inverters.',
+          '- Plotting 1s on a 4-variable K-map gives quad $\\{4,5,6,7\\} \\to A\'B$ and quad $\\{3,7,11,15\\} \\to CD$, so $F = A\'B + CD$.',
+          '- Convert each product term into 2-input NOR form ($X \\cdot Y = (X\' + Y\')\'$):',
+          '$$F = A\'B + CD = \\left[ \\left( (A + B\')\' + (C\' + D\')\' \\right)\' \\right]\'$$',
+          '- **2-input NOR realization (7 gates):** use three NOR gates as inverters for $B\', C\', D\'$; two NOR gates for $(A+B\')\' = A\'B$ and $(C\'+D\')\' = CD$; and two NOR gates in cascade as an OR gate to output $A\'B + CD$.',
         ].join('\n\n'),
       },
       {
@@ -609,13 +602,11 @@ const dldJan2025Questions: QuestionSolution[] = [
         marks: 2,
         question: 'Prove $A\'CD\'E + A\'B\'D\' + ABCE + ABD = A\'B\'D\' + ABD + BCD\'E$.',
         answerMarkdown: [
-          '- Apply consensus between $A\'B\'D\'$ and $A\'CD\'E$ (nothing eliminated yet); instead notice:',
-          '  - On $A\'$: $A\'B\'D\' + A\'CD\'E = A\'B\'D\' + A\'BCD\'E$ (absorbing $A\'B\'CD\'E$ into $A\'B\'D\'$).',
-          '  - Wait: $A\'BCD\'E + ABCD\'E$! Does $ABD$ generate $ABCD\'E$? Look at $ABCE + ABD = ABD + ABCE(D + D\') = ABD + ABCDE + ABCD\'E$.',
-          '  - Check RHS: $BCD\'E = A\'BCD\'E + ABCD\'E$! Since $A\'BCD\'E$ combines with $A\'B\'D\'$ to cover $A\'CD\'E$, and $ABCD\'E$ covers the $D\'$-half of $ABCE$? Wait: check $m(A=1,B=1,C=1,D=0,E=1)$: LHS $= 1$, RHS $= BCD\'E = 1$. What about $A\'B\'CD\'E$? Covered by $A\'B\'D\'$. So:',
+          '- Expand $A\'CD\'E$ over $(B + B\')$ and $ABCE$ over $(D + D\')$, then absorb terms already covered by $A\'B\'D\'$ and $ABD$:',
           '$$\\begin{aligned}',
           '\\text{LHS} &= A\'B\'D\' + A\'CD\'E(B+B\') + ABD + ABCE(D+D\') \\\\',
-          '             &= A\'B\'D\' + A\'BCD\'E + ABD + ABCD\'E \\quad (\\text{absorbing covered terms}) \\\\',
+          '             &= (A\'B\'D\' + A\'B\'CD\'E) + A\'BCD\'E + (ABD + ABCDE) + ABCD\'E \\\\',
+          '             &= A\'B\'D\' + A\'BCD\'E + ABD + ABCD\'E \\\\',
           '             &= A\'B\'D\' + ABD + BCD\'E(A\' + A) \\\\',
           '             &= A\'B\'D\' + ABD + BCD\'E = \\text{RHS}',
           '\\end{aligned}$$',
@@ -667,12 +658,13 @@ const dldJan2025Questions: QuestionSolution[] = [
         question: 'Find the minimum SOP of $f(A,B,C,D,E)$ from the given 11-row Prime Implicant Table.',
         answerMarkdown: [
           'Minterms in table: $\\{0,2,3,5,7,9,11,13,14,16,18,24,26,28,30\\}$.',
-          '1. **Check single-X columns (Essential PIs):**',
-          '   - $m_{14}$ is covered only by $AB\'$? No, $14 = 01110_2 = A\'BCDE\'$, wait check the 11 rows: row $BCDE\'$ covers $(14,30)$, and check column 14: only $BCDE\'$ has an X in column 14 $\\implies$ **$BCDE\'$ is EPI** (covers $14,30$).',
-          '   - Column $24$ and $28$: check $ACE\'$? Look closely at columns $24,26,28,30$: $AB$? $24..31$ is $AB$, wait $AB E\'$ covers $(24,26,28,30)$! Column 28 has single X in $ABE\'$ $\\implies$ **$ABE\'$ is EPI** (covers $24,26,28,30$).',
-          '   - Column $16$ is covered by $B\'C\'E\'(0,2,16,18)$, $AC\'E\'(16,18,24,26)$; since $(0,2)$ also needs cover, select **$B\'C\'E\'$** (covers $0,2,16,18$).',
-          '   - Column $9$ and $13$: $A\'BE(9,11,13,15?)$ / $A\'CE(5,7,13,15?)$ / $A\'DE(3,7,11)$: pick **$A\'DE$** $(3,7,11)$ or **$A\'CE$** + **$A\'BE$** minimal cover for $\\{3,5,7,9,11,13\\}$: verify $(A\'BE)$ covers $9,11,13$; $(A\'CE)$ covers $5,7,13$; $(A\'DE)$ covers $3,7,11$ $\\implies$ need $A\'DE$ (only cover for $3$ if $A\'B\'E$ unused), $A\'CE$ (covers $5,7,13$), and $A\'BE$ (covers $9,11,13$)!',
-          '2. **Minimal Cover:** $f = B\'C\'E\' + ABE\' + BCDE\' + A\'DE + A\'CE + A\'BE$.',
+          '1. **Identify Essential PIs (single-$\times$ columns):**',
+          '   - Column $14$ is covered solely by **$BCDE\'$** $(14,30)$.',
+          '   - Column $28$ is covered solely by **$ABE\'$** $(24,26,28,30)$.',
+          '2. **Cover remaining minterms $\\{0,2,3,5,7,9,11,13,16,18\\}$:**',
+          '   - Select **$B\'C\'E\'$** to cover $\\{0,2,16,18\\}$ together.',
+          '   - Select **$A\'DE$** $(3,7,11)$, **$A\'CE$** $(5,7,13)$, and **$A\'BE$** $(9,11,13)$ to cover $\\{3,5,7,9,11,13\\}$.',
+          '3. **Minimal Cover:** $f = B\'C\'E\' + ABE\' + BCDE\' + A\'DE + A\'CE + A\'BE$.',
         ].join('\n\n'),
       },
       {
@@ -703,12 +695,10 @@ const dldJan2025Questions: QuestionSolution[] = [
         marks: 2,
         question: 'Minimize $F(A,B,C,D) = BD\' + B\'CD + A\'BC + A\'BC\'D + B\'D\'$ using K-map.',
         answerMarkdown: [
-          '- $BD\' + B\'D\' = D\'(B + B\') = D\'$ (covers all even minterms!).',
-          '- Now check odd minterms in the remaining terms: $B\'CD \\to m_3, m_{11}$; $A\'BC \\to m_7$; $A\'BC\'D \\to m_5$.',
-          '- Wait: $m_3, m_{11}, m_7, m_5$ plus even minterms $\\{0,2,4,6,8,10,12,14\\}$:',
-          '  - Group $D\'$ (octet of all even minterms).',
-          '  - Pair $\\{m_5, m_7\\} \\to A\'BD$ (or quad $\\{4,5,6,7\\} \\to A\'B$!).',
-          '  - Pair $\\{m_3, m_{11}\\}$ with $\\{m_2, m_{10}\\}$ $\\implies B\'C$!',
+          '- Combine $BD\' + B\'D\' = D\'$ (octet covering all even minterms $\\{0,2,4,6,8,10,12,14\\}$).',
+          '- Remaining odd minterms are $m_3, m_{11}$ (from $B\'CD$), $m_7$ (from $A\'BC$), and $m_5$ (from $A\'BC\'D$):',
+          '  - Quad $\\{4,5,6,7\\} \\implies A\'B$',
+          '  - Quad $\\{2,3,10,11\\} \\implies B\'C$',
           '$$F = D\' + A\'B + B\'C$$',
         ].join('\n\n'),
       },
@@ -1077,42 +1067,37 @@ const dldJan2023Questions: QuestionSolution[] = [
   {
     id: 'dld23-q1',
     number: 'Q1',
-    title: 'Base Conversions, Base-8 Arithmetic & Self-Complementing Codes',
+    title: '9’s Complement in 2421, Base Equation & Register Decoding',
     topic: 'Number Systems & Codes',
     totalMarks: 6,
     parts: [
       {
         label: '1(a)',
         marks: 2,
-        question: 'Convert $(757.25)_{10}$ to binary, octal, hexadecimal, and Excess-3 code.',
+        question: 'Find the 9’s complement of the decimal number $2231$ and express it in 2421 code.',
         answerMarkdown: [
-          '- **Binary:** $757 = 512+128+64+32+16+4+1 = 1011110101_2$; $0.25 = .01_2 \\implies (1011110101.01)_2$.',
-          '- **Octal:** Group 3 bits $\\to 001\\ 011\\ 110\\ 101\\ .\\ 010 = (1365.2)_8$.',
-          '- **Hex:** Group 4 bits $\\to 0010\\ 1111\\ 0101\\ .\\ 0100 = (2\\text{F}5.4)_{16}$.',
-          '- **Excess-3 (digits + 3):** $7\\to 1010,\\ 5\\to 1000,\\ 7\\to 1010,\\ 2\\to 0101,\\ 5\\to 1000 \\implies (1010\\ 1000\\ 1010\\ .\\ 0101\\ 1000)_{\\text{XS-3}}$.',
+          '- 9’s complement of $2231$: $9999 - 2231 = 7768_{10}$.',
+          '- Express each digit in 2421 self-complementing code: $7\\to 1101,\\ 7\\to 1101,\\ 6\\to 1100,\\ 8\\to 1110$.',
+          '- **Result:** **`(1101 1101 1100 1110)_{2421}`**.',
         ].join('\n\n'),
       },
       {
         label: '1(b)',
         marks: 2,
-        question: 'Perform $(-18)_{10} + (25)_{10}$ in 6-bit 1’s complement binary.',
+        question: 'Determine the base $b$ for the operation $135_b + 62_b = 230_b$ to be correct.',
         answerMarkdown: [
-          '- $+18 = 010010_2 \\implies -18 = 101101_2$ (1’s complement).',
-          '- $+25 = 011001_2$.',
-          '- Add: $101101_2 + 011001_2 = 1\\ 000110_2$.',
-          '- End-around carry $= 1$: add carry to LSB $\\implies 000110_2 + 1 = (000111)_2 = (+7)_{10}$.',
+          '- Expand in base $b$: $(b^2 + 3b + 5) + (6b + 2) = 2b^2 + 3b$.',
+          '- Simplify: $b^2 - 6b - 7 = 0 \\implies (b - 7)(b + 1) = 0 \\implies \\mathbf{b = 7}$ *(base 7)*.',
         ].join('\n\n'),
       },
       {
         label: '1(c)',
         marks: 2,
-        question: 'Compare 8421 BCD, 2421, and Excess-3 weighted/unweighted codes for $(456)_{10}$.',
+        question: 'The state of a 16-bit register is `0101011001000100`. Find its content in (i) BCD and (ii) Excess-3 code.',
         answerMarkdown: [
-          '| Decimal Digit | BCD (8421) | 2421 (Self-Comp) | Excess-3 |',
-          '|---|---|---|---|',
-          '| 4 | `0100` | `0100` | `0111` |',
-          '| 5 | `0101` | `1011` | `1000` |',
-          '| 6 | `0110` | `1100` | `1001` |',
+          'Group into four 4-bit nibbles: `0101` ($5$), `0110` ($6$), `0100` ($4$), `0100` ($4$).',
+          '- **(i) 4 digits in BCD:** **`5644`**.',
+          '- **(ii) 4 digits in Excess-3** (subtract $3$ from each nibble): **`2311`**.',
         ].join('\n\n'),
       },
     ],
@@ -1120,37 +1105,48 @@ const dldJan2023Questions: QuestionSolution[] = [
   {
     id: 'dld23-q2',
     number: 'Q2',
-    title: 'Boolean Algebra, Duals & Canonical Transformations',
-    topic: 'Boolean Algebra',
+    title: 'De Morgan Truth Table, Prime Implicants & XOR+AND Form',
+    topic: 'Boolean Algebra & K-Maps',
     totalMarks: 6,
     parts: [
       {
         label: '2(a)',
         marks: 2,
-        question: 'Simplify $F = [(A\'B)\'A][(A\'B)\'B]$ using Boolean laws.',
+        question: 'Demonstrate the validity of De Morgan’s theorem $(x+y+z)\' = x\'y\'z\'$ using a truth table.',
         answerMarkdown: [
-          '- $(A\'B)\' = A + B\'$.',
-          '- First factor: $(A + B\')A = A$.',
-          '- Second factor: $(A + B\')B = AB + B\'B = AB$.',
-          '- Product: $F = A \\cdot (AB) = AB$.',
+          '| $x$ | $y$ | $z$ | $x+y+z$ | $(x+y+z)\'$ | $x\'y\'z\'$ |',
+          '|---|---|---|---|---|---|',
+          '| 0 | 0 | 0 | 0 | **1** | **1** |',
+          '| 0 | 0 | 1 | 1 | **0** | **0** |',
+          '| 0 | 1 | 0 | 1 | **0** | **0** |',
+          '| 0 | 1 | 1 | 1 | **0** | **0** |',
+          '| 1 | 0 | 0 | 1 | **0** | **0** |',
+          '| 1 | 0 | 1 | 1 | **0** | **0** |',
+          '| 1 | 1 | 0 | 1 | **0** | **0** |',
+          '| 1 | 1 | 1 | 1 | **0** | **0** |',
+          'Columns $(x+y+z)\'$ and $x\'y\'z\'$ are identical for all 8 combinations.',
         ].join('\n\n'),
       },
       {
         label: '2(b)',
         marks: 2,
-        question: 'Prove Consensus Theorem and apply it to minimize $AB + A\'C + BC + BCD$.',
+        question: 'Find all prime implicants of $F(w,x,y,z) = \\sum(0,2,4,5,6,7,8,10,13,15)$ and determine which are essential.',
         answerMarkdown: [
-          '- By consensus theorem, $BC$ is redundant given $AB + A\'C$; by absorption, $BCD$ is absorbed into $BC$.',
-          '- Result: **$F = AB + A\'C$**.',
+          '- **All Prime Implicants:** $x\'z\'$ $(0,2,8,10)$, $xz$ $(5,7,13,15)$, $w\'z\'$ $(0,2,4,6)$, and $w\'x$ $(4,5,6,7)$.',
+          '- **Essential PIs:** **$x\'z\'$** (only cover for $m_8, m_{10}$) and **$xz$** (only cover for $m_{13}, m_{15}$).',
+          '- Minimal SOP: $F = x\'z\' + xz + w\'z\'$ *(or $+ w\'x$)*.',
         ].join('\n\n'),
       },
       {
         label: '2(c)',
         marks: 2,
-        question: 'Find the complement and dual of $F = X(Y\'Z + YZ\')$.',
+        question: 'Implement $F = A\'B\'CD + A\'BCD\' + AB\'C\'D + ABC\'D\'$ using exclusive-OR and AND gates.',
         answerMarkdown: [
-          '- **Dual ($F^D$):** $X + (Y\'+Z)(Y+Z\')$.',
-          '- **Complement ($F\'$):** $X\' + (Y+Z\')(Y\'+Z) = X\' + YZ + Y\'Z\'$.',
+          '$$\\begin{aligned}',
+          'F &= A\'C(B\'D + BD\') + AC\'(B\'D + BD\') \\\\',
+          '  &= (A\'C + AC\')(B \\oplus D) = \\mathbf{(A \\oplus C)(B \\oplus D)}',
+          '\\end{aligned}$$',
+          '- Implemented with **two 2-input XOR gates** ($A\\oplus C$ and $B\\oplus D$) feeding **one 2-input AND gate**.',
         ].join('\n\n'),
       },
     ],
@@ -1158,37 +1154,52 @@ const dldJan2023Questions: QuestionSolution[] = [
   {
     id: 'dld23-q3',
     number: 'Q3',
-    title: 'K-Map Minimization, Minimum NAND & Quine-McCluskey',
-    topic: 'Minimization Methods',
+    title: 'Combinational Circuit Analysis ($F_1, F_2$) & Verilog Dataflow',
+    topic: 'Combinational Analysis & HDL',
     totalMarks: 6,
     parts: [
       {
         label: '3(a)',
         marks: 2,
-        question: 'Minimize $F(A,B,C,D) = \\sum m(0,2,5,7,8,10,13,15)$ on K-map.',
+        question: 'Derive Boolean expressions for $T_1, T_2, T_3$ and outputs $F_1, F_2$ from the given 3-input circuit.',
         answerMarkdown: [
-          '- Quad $\\{0,2,8,10\\} \\to B\'D\'$.',
-          '- Quad $\\{5,7,13,15\\} \\to BD$.',
-          '$$F = B\'D\' + BD = (B \\oplus D)\'$$',
+          '- $T_1 = A + B + C$, $\\quad T_2 = ABC$, $\\quad F_2 = AB + AC + BC$.',
+          '- $T_3 = T_1 \\cdot F_2\' = (A+B+C)(AB+AC+BC)\'$.',
+          '- $F_1 = T_2 + T_3 = ABC + (A+B+C)(A\'B\'+A\'C\'+B\'C\') = \\mathbf{A \\oplus B \\oplus C}$.',
         ].join('\n\n'),
       },
       {
         label: '3(b)',
         marks: 2,
-        question: 'Implement $F = \\sum m(1,3,5,7)$ using minimum 2-input NAND gates.',
+        question: 'List the 8-row truth table showing $T_1, T_2, T_3, F_1$, and $F_2$.',
         answerMarkdown: [
-          '- Minterms $0001,0011,0101,0111$ simplify directly to $F = A\'D$.',
-          '- Two 2-input NAND gates: first computes $A\'=(A\\cdot A)\'$, second computes $(A\'\\cdot D)\'$, third inverts back to $A\'D$ (or 2-level NAND if $A\'$ is available).',
+          '| $A$ | $B$ | $C$ | $T_1$ | $T_2$ | $F_2$ | $T_3$ | $F_1$ |',
+          '|---|---|---|---|---|---|---|---|',
+          '| 0 | 0 | 0 | 0 | 0 | 0 | 0 | **0** |',
+          '| 0 | 0 | 1 | 1 | 0 | 0 | 1 | **1** |',
+          '| 0 | 1 | 0 | 1 | 0 | 0 | 1 | **1** |',
+          '| 0 | 1 | 1 | 1 | 0 | 1 | 0 | **0** |',
+          '| 1 | 0 | 0 | 1 | 0 | 0 | 1 | **1** |',
+          '| 1 | 0 | 1 | 1 | 0 | 1 | 0 | **0** |',
+          '| 1 | 1 | 0 | 1 | 0 | 1 | 0 | **0** |',
+          '| 1 | 1 | 1 | 1 | 1 | 1 | 0 | **1** |',
         ].join('\n\n'),
       },
       {
         label: '3(c)',
         marks: 2,
-        question: 'Use QM method to minimize $F(A,B,C,D) = \\sum m(0,1,2,8,10,11,14,15)$.',
+        question: 'Write a Verilog dataflow description of the circuit.',
         answerMarkdown: [
-          '- Prime Implicants: $B\'D\'(0,2,8,10)$, $A\'B\'C\'(0,1)$, $AC(10,11,14,15)$.',
-          '- Essential PIs: $A\'B\'C\'$ (only cover for $1$), $AC$ (only cover for $11,14,15$), and $B\'D\'$ (only cover for $2,8$).',
-          '$$F = A\'B\'C\' + B\'D\' + AC$$',
+          '```verilog',
+          'module circuit_q3 (input A, B, C, output F1, F2);',
+          '  wire T1, T2, T3;',
+          '  assign T1 = A | B | C;',
+          '  assign T2 = A & B & C;',
+          '  assign F2 = (A & B) | (A & C) | (B & C);',
+          '  assign T3 = T1 & (~F2);',
+          '  assign F1 = T2 | T3;',
+          'endmodule',
+          '```',
         ].join('\n\n'),
       },
     ],
@@ -1196,71 +1207,332 @@ const dldJan2023Questions: QuestionSolution[] = [
   {
     id: 'dld23-q4',
     number: 'Q4',
-    title: 'Decoder, Multiplexer & Magnitude Comparator Design',
-    topic: 'Combinational Logic Design',
+    title: 'BCD to Excess-3 Converter & PAL Implementation',
+    topic: 'Code Converters & PAL',
     totalMarks: 6,
     parts: [
       {
         label: '4(a)',
         marks: 2,
-        question: 'Construct a 4-to-16 decoder using two 3-to-8 decoders with enable.',
+        question: 'List the 16-row truth table converting 4-bit BCD $(A,B,C,D)$ to Excess-3 $(W,X,Y,Z)$.',
         answerMarkdown: [
-          '- Connect inputs $A_2, A_1, A_0$ in parallel to both 3:8 decoders.',
-          '- Feed $A_3\'$ (via NOT gate) to Enable of upper decoder ($D_0\\dots D_7$) and $A_3$ directly to Enable of lower decoder ($D_8\\dots D_{15}$).',
+          '| BCD $(A\\,B\\,C\\,D)$ | Excess-3 $(W\\,X\\,Y\\,Z)$ | BCD $(A\\,B\\,C\\,D)$ | Excess-3 $(W\\,X\\,Y\\,Z)$ |',
+          '|---|---|---|---|',
+          '| `0000` (0) | `0011` (3) | `1000` (8) | `1011` (11) |',
+          '| `0001` (1) | `0100` (4) | `1001` (9) | `1100` (12) |',
+          '| `0010` (2) | `0101` (5) | `1010` (10) | `XXXX` |',
+          '| `0011` (3) | `0110` (6) | `1011` (11) | `XXXX` |',
+          '| `0100` (4) | `0111` (7) | `1100` (12) | `XXXX` |',
+          '| `0101` (5) | `1000` (8) | `1101` (13) | `XXXX` |',
+          '| `0110` (6) | `1001` (9) | `1110` (14) | `XXXX` |',
+          '| `0111` (7) | `1010` (10) | `1111` (15) | `XXXX` |',
         ].join('\n\n'),
       },
       {
         label: '4(b)',
         marks: 2,
-        question: 'Implement a Full Adder using a 3-to-8 decoder and OR gates.',
+        question: 'Derive minimized Boolean expressions for each Excess-3 output.',
         answerMarkdown: [
-          '- $S(A,B,C_{\\text{in}}) = \\text{OR}(Y_1, Y_2, Y_4, Y_7)$',
-          '- $C_{\\text{out}}(A,B,C_{\\text{in}}) = \\text{OR}(Y_3, Y_5, Y_6, Y_7)$',
+          'Using K-maps with don’t-cares $d(10\\dots 15)$:',
+          '- $W = A + BC + BD = A + B(C + D)$',
+          '- $X = B\'C + B\'D + BC\'D\'$',
+          '- $Y = CD + C\'D\' = (C \\oplus D)\'$',
+          '- $Z = D\'$',
         ].join('\n\n'),
       },
       {
         label: '4(c)',
         marks: 2,
-        question: 'Implement $F(A,B,C) = \\sum m(0,2,5,7)$ using a 4:1 MUX.',
+        question: 'Write the PAL programming table and describe the PAL circuit for BCD to Excess-3.',
         answerMarkdown: [
-          '- With $S_1=A, S_0=B$:',
-          '  - $I_0\\ (00): m_0=1, m_1=0 \\implies C\'$',
-          '  - $I_1\\ (01): m_2=1, m_3=0 \\implies C\'$',
-          '  - $I_2\\ (10): m_4=0, m_5=1 \\implies C$',
-          '  - $I_3\\ (11): m_6=0, m_7=1 \\implies C$',
-          '*(Equivalent to $F = A \\oplus C\' = (A \\oplus C)\'$.)*',
+          '| Output | Product Term | $A$ | $B$ | $C$ | $D$ |',
+          '|---|---|---|---|---|---|',
+          '| $W$ | $A$ | 1 | — | — | — |',
+          '| $W$ | $BC$ | — | 1 | 1 | — |',
+          '| $W$ | $BD$ | — | 1 | — | 1 |',
+          '| $X$ | $B\'C$ | — | 0 | 1 | — |',
+          '| $X$ | $B\'D$ | — | 0 | — | 1 |',
+          '| $X$ | $BC\'D\'$ | — | 1 | 0 | 0 |',
+          '| $Y$ | $CD$ | — | — | 1 | 1 |',
+          '| $Y$ | $C\'D\'$ | — | — | 0 | 0 |',
+          '| $Z$ | $D\'$ | — | — | — | 0 |',
+          'Wire 4 fixed 3-input OR gates at outputs $W, X, Y, Z$ (with $1$-term $Z$ using unused inputs tied to `0`).',
+        ].join('\n\n'),
+      },
+    ],
+  },
+  {
+    id: 'dld23-q5',
+    number: 'Q5',
+    title: '2-Bit Parallel Adder & Gate-Level Verilog',
+    topic: 'Arithmetic Circuits',
+    totalMarks: 6,
+    parts: [
+      {
+        label: '5(a)',
+        marks: 2,
+        question: 'List the 16-row truth table for a 2-bit Parallel Adder ($A_1A_0 + B_1B_0 \\to C_{\\text{out}} S_1 S_0$).',
+        answerMarkdown: [
+          '| $A_1A_0$ | $B_1B_0$ | $C_{\\text{out}} S_1 S_0$ | $A_1A_0$ | $B_1B_0$ | $C_{\\text{out}} S_1 S_0$ |',
+          '|---|---|---|---|---|---|',
+          '| `00` | `00` | `000` | `10` | `00` | `010` |',
+          '| `00` | `01` | `001` | `10` | `01` | `011` |',
+          '| `00` | `10` | `010` | `10` | `10` | `100` |',
+          '| `00` | `11` | `011` | `10` | `11` | `101` |',
+          '| `01` | `00` | `001` | `11` | `00` | `011` |',
+          '| `01` | `01` | `010` | `11` | `01` | `100` |',
+          '| `01` | `10` | `011` | `11` | `10` | `101` |',
+          '| `01` | `11` | `100` | `11` | `11` | `110` |',
+        ].join('\n\n'),
+      },
+      {
+        label: '5(b)',
+        marks: 2,
+        question: 'Draw the logic diagram of the 2-bit Parallel Adder.',
+        answerMarkdown: [
+          '- **LSB stage (Half Adder):** $S_0 = A_0 \\oplus B_0$, carry $C_1 = A_0 B_0$.',
+          '- **MSB stage (Full Adder):** $S_1 = A_1 \\oplus B_1 \\oplus C_1$, carry $C_{\\text{out}} = A_1 B_1 + C_1(A_1 \\oplus B_1)$.',
+          '```text',
+          'A0, B0 ──► [Half Adder] ──► S0',
+          '                │ C1',
+          'A1, B1 ──► [Full Adder] ──► S1, Cout',
+          '```',
+        ].join('\n\n'),
+      },
+      {
+        label: '5(c)',
+        marks: 2,
+        question: 'Write the Verilog gate-level description of the 2-bit Parallel Adder.',
+        answerMarkdown: [
+          '```verilog',
+          'module adder_2bit (input [1:0] A, B, output [1:0] S, output Cout);',
+          '  wire c1, p1, g1, t1;',
+          '  xor (S[0], A[0], B[0]);',
+          '  and (c1, A[0], B[0]);',
+          '  xor (p1, A[1], B[1]);',
+          '  xor (S[1], p1, c1);',
+          '  and (g1, A[1], B[1]);',
+          '  and (t1, p1, c1);',
+          '  or  (Cout, g1, t1);',
+          'endmodule',
+          '```',
+        ].join('\n\n'),
+      },
+    ],
+  },
+  {
+    id: 'dld23-q6',
+    number: 'Q6',
+    title: 'Value Detector ($\le 2$), NAND 2:4 Decoder & 5:32 Decoder',
+    topic: 'Decoders & Combinational Design',
+    totalMarks: 6,
+    parts: [
+      {
+        label: '6(a)',
+        marks: 2,
+        question: 'Design a 3-input combinational circuit whose output is $1$ when the binary input value is $\\le 2$, and $0$ otherwise.',
+        answerMarkdown: [
+          '- Output is $1$ for minterms $0, 1, 2$: $F(x,y,z) = \\sum m(0,1,2) = x\'y\'z\' + x\'y\'z + x\'yz\'$.',
+          '- Minimized expression: **$F = x\'y\' + x\'z\' = x\'(y\' + z\')$** *(1 OR + 1 AND gate on $x\',y\',z\'$)*.',
+        ].join('\n\n'),
+      },
+      {
+        label: '6(b)',
+        marks: 2,
+        question: 'Draw the logic diagram of a 2-to-4-line decoder using NAND gates only with an enable input.',
+        answerMarkdown: [
+          '- Use two 2-input NAND gates wired as inverters to generate $A\'$ and $B\'$ (and $E\'$ if enable is active-low $E_n$, feed $E = E_n\'$).',
+          '- Four 3-input NAND gates drive active-low outputs:',
+          '  - $D_0\' = (E \\cdot A\' \\cdot B\')\'$, $\\ D_1\' = (E \\cdot A\' \\cdot B)\'$, $\\ D_2\' = (E \\cdot A \\cdot B\')\'$, $\\ D_3\' = (E \\cdot A \\cdot B)\'$.',
+        ].join('\n\n'),
+      },
+      {
+        label: '6(c)',
+        marks: 2,
+        question: 'Construct a 5-to-32-line decoder using four 3-to-8 decoders with enable and one 2-to-4 decoder.',
+        answerMarkdown: [
+          '- Connect lower address bits $(A_2, A_1, A_0)$ in parallel to all four 3-to-8 decoders.',
+          '- Feed upper bits $(A_4, A_3)$ to the 2-to-4 decoder; route its 4 outputs $Y_0\\dots Y_3$ to the Enable ($E$) pins of the four 3-to-8 decoders to select blocks $D_{0..7}, D_{8..15}, D_{16..23}, D_{24..31}$.',
+        ].join('\n\n'),
+      },
+    ],
+  },
+  {
+    id: 'dld23-q7',
+    number: 'Q7',
+    title: 'Full Adder Using Two 4:1 Multiplexers',
+    topic: 'Multiplexers & HDL',
+    totalMarks: 6,
+    parts: [
+      {
+        label: '7(a)',
+        marks: 2,
+        question: 'List the truth table of a Full Adder.',
+        answerMarkdown: [
+          '| $A$ | $B$ | $C_{\\text{in}}$ | $S$ | $C_{\\text{out}}$ |',
+          '|---|---|---|---|---|',
+          '| 0 | 0 | 0 | 0 | 0 |',
+          '| 0 | 0 | 1 | 1 | 0 |',
+          '| 0 | 1 | 0 | 1 | 0 |',
+          '| 0 | 1 | 1 | 0 | 1 |',
+          '| 1 | 0 | 0 | 1 | 0 |',
+          '| 1 | 0 | 1 | 0 | 1 |',
+          '| 1 | 1 | 0 | 0 | 1 |',
+          '| 1 | 1 | 1 | 1 | 1 |',
+        ].join('\n\n'),
+      },
+      {
+        label: '7(b)',
+        marks: 2,
+        question: 'Implement the Full Adder using two $4 \\times 1$ multiplexers.',
+        answerMarkdown: [
+          'Connect select lines $S_1 = A,\\ S_0 = B$ to both $4 \\times 1$ MUXes:',
+          '- **MUX 1 (Sum $S$):** $I_0 = C_{\\text{in}},\\ I_1 = C_{\\text{in}}\',\\ I_2 = C_{\\text{in}}\',\\ I_3 = C_{\\text{in}}$.',
+          '- **MUX 2 (Carry $C_{\\text{out}}$):** $I_0 = 0,\\ I_1 = C_{\\text{in}},\\ I_2 = C_{\\text{in}},\\ I_3 = 1$.',
+        ].join('\n\n'),
+      },
+      {
+        label: '7(c)',
+        marks: 2,
+        question: 'Write the HDL description of the Full Adder using $4 \\times 1$ multiplexers.',
+        answerMarkdown: [
+          '```verilog',
+          'module mux4x1 (input [3:0] I, input [1:0] S, output Y);',
+          '  assign Y = I[S];',
+          'endmodule',
+          'module fa_mux (input A, B, Cin, output S, Cout);',
+          '  mux4x1 M1 ({Cin, ~Cin, ~Cin, Cin}, {A, B}, S);',
+          '  mux4x1 M2 ({1\'b1, Cin, Cin, 1\'b0}, {A, B}, Cout);',
+          'endmodule',
+          '```',
+        ].join('\n\n'),
+      },
+    ],
+  },
+  {
+    id: 'dld23-q8',
+    number: 'Q8',
+    title: 'Sequential Tables, Coupled JK FFs & +ve Edge Async Counter',
+    topic: 'Flip-Flops & Ripple Counters',
+    totalMarks: 6,
+    parts: [
+      {
+        label: '8(a)',
+        marks: 2,
+        question: 'Explain the differences among a truth table, state table, characteristic table, and excitation table.',
+        answerMarkdown: [
+          '- **Truth Table:** Lists combinational output values for all input combinations.',
+          '- **Characteristic Table:** Defines a flip-flop’s next state $Q(t+1)$ from its control inputs and present state $Q(t)$.',
+          '- **Excitation Table:** Gives required flip-flop inputs for each transition $Q(t) \\to Q(t+1)$ (used in counter design).',
+          '- **State Table:** Tabulates present state, inputs, next state, and outputs for a complete sequential circuit.',
+        ].join('\n\n'),
+      },
+      {
+        label: '8(b)',
+        marks: 2,
+        question: 'The outputs $(Q_1, Q_2)$ of the two JK flip-flops shown are initialized to $(0, 0)$. Find the sequence generated at $Q_1$.',
+        answerMarkdown: [
+          '- From the feedback wiring: $J_1 = Q_2\',\\ K_1 = Q_2 \\implies Q_1^+ = Q_2\'$; and $J_2 = Q_1,\\ K_2 = Q_1\' \\implies Q_2^+ = Q_1$.',
+          '- State cycle on positive clock edges: $(0,0) \\to (1,0) \\to (1,1) \\to (0,1) \\to (0,0)$.',
+          '- Sequence generated at $Q_1$: **`1, 1, 0, 0, 1, 1, ...`** *(repeating period 4)*.',
+        ].join('\n\n'),
+      },
+      {
+        label: '8(c)',
+        marks: 2,
+        question: 'Design a 3-bit Asynchronous down counter with positive-edge triggered T Flip-Flops.',
+        answerMarkdown: [
+          '- Tie all toggle inputs high: $T_0 = T_1 = T_2 = 1$.',
+          '- Apply external clock to `CLK` of LSB FF ($Q_0$).',
+          '- Since FFs are **positive-edge triggered**, connect **$Q_0$** directly to `CLK` of FF1 ($Q_1$) and **$Q_1$** directly to `CLK` of FF2 ($Q_2$) — toggling higher bits on $0 \\to 1$ transitions yields `111 -> 110 -> ... -> 000`.',
         ].join('\n\n'),
       },
     ],
   },
   {
     id: 'dld23-q9',
-    number: 'Q9–Q10',
-    title: 'JK Feedback Sequence & PLA Dot Matrix Program Table',
-    topic: 'Sequential Circuits & PLA Diagrams',
+    number: 'Q9',
+    title: '3-Bit Synchronous Down Counter Using D Flip-Flops',
+    topic: 'Synchronous Counter Design',
     totalMarks: 6,
     parts: [
       {
+        label: '9(a)',
+        marks: 2,
+        question: 'Draw the state diagram and list the state table for a 3-bit synchronous down counter with D flip-flops.',
+        answerMarkdown: [
+          '- **State cycle:** `111 -> 110 -> 101 -> 100 -> 011 -> 010 -> 001 -> 000 -> 111`.',
+          '| Present $Q_2Q_1Q_0$ | Next $Q_2^+Q_1^+Q_0^+$ | $D_2\\ D_1\\ D_0$ |',
+          '|---|---|---|',
+          '| `111` | `110` | `1 1 0` |',
+          '| `110` | `101` | `1 0 1` |',
+          '| `101` | `100` | `1 0 0` |',
+          '| `100` | `011` | `0 1 1` |',
+          '| `011` | `010` | `0 1 0` |',
+          '| `010` | `001` | `0 0 1` |',
+          '| `001` | `000` | `0 0 0` |',
+          '| `000` | `111` | `1 1 1` |',
+        ].join('\n\n'),
+      },
+      {
         label: '9(b)',
         marks: 2,
-        question: 'For the coupled JK flip-flop circuit ($J_1=Q_2\', K_1=Q_2, J_2=Q_1, K_2=Q_1\'$) with initial state `00`, find the sequence at $Q_1$.',
+        question: 'Derive the D flip-flop input equations for the 3-bit synchronous down counter.',
         answerMarkdown: [
-          '- Same circuit topology as Jan-2025 Q9(b): $Q_1^+ = Q_2\', Q_2^+ = Q_1$.',
-          '- States cycle: $(0,0) \\to (1,0) \\to (1,1) \\to (0,1) \\to (0,0)$.',
-          '- Output sequence at $Q_1$ for 6 clocks: **`1, 1, 0, 0, 1, 1`**.',
+          'Since $D_i = Q_i^+$, K-map simplification of the state table gives:',
+          '- $D_0 = Q_0\'$',
+          '- $D_1 = Q_1 Q_0 + Q_1\' Q_0\' = (Q_1 \\oplus Q_0)\'$',
+          '- $D_2 = Q_2(Q_1 + Q_0) + Q_2\' Q_1\' Q_0\' = Q_2 \\oplus (Q_1\' Q_0\')$',
+        ].join('\n\n'),
+      },
+      {
+        label: '9(c)',
+        marks: 2,
+        question: 'Draw the logic diagram of the 3-bit synchronous down counter with D flip-flops.',
+        answerMarkdown: [
+          '- Connect a common `CLK` to all three D flip-flops ($Q_2, Q_1, Q_0$).',
+          '- Feed $Q_0\'$ to $D_0$; feed $(Q_1 \\oplus Q_0)\'$ (XNOR) to $D_1$; feed $Q_2 \\oplus (Q_1\' Q_0\')$ (AND of $Q_1\',Q_0\'$ XORed with $Q_2$) to $D_2$.',
+        ].join('\n\n'),
+      },
+    ],
+  },
+  {
+    id: 'dld23-q10',
+    number: 'Q10',
+    title: 'PISO Shift Register, $4\\text{K}\\times 16$ Memory & PLA Dot Matrix',
+    topic: 'Shift Registers, Memory & PLA',
+    totalMarks: 6,
+    parts: [
+      {
+        label: '10(a)',
+        marks: 2,
+        question: 'Explain the operation of a PISO (Parallel-In Serial-Out) shift register.',
+        answerMarkdown: [
+          '- **Load Mode (`Shift/Load\' = 0`):** All $n$ input bits $D_0\\dots D_{n-1}$ are loaded simultaneously into the flip-flops on a single clock edge via MUX/AND-OR gating.',
+          '- **Shift Mode (`Shift/Load\' = 1`):** Each clock pulse shifts stored bits one stage toward the serial output pin, shifting out $n$ bits in $n-1$ subsequent clocks.',
+        ].join('\n\n'),
+      },
+      {
+        label: '10(b)',
+        marks: 2,
+        question: 'How many address lines and data I/O lines are needed for a $4\\text{K} \\times 16$ memory? Find its byte capacity.',
+        answerMarkdown: [
+          '- **Address lines:** $4\\text{K} = 4 \\times 1024 = 2^{12}$ words $\\implies$ **`12` address lines**.',
+          '- **Data I/O lines:** **`16` data lines** (word width $= 16\\text{ bits} = 2\\text{ bytes}$).',
+          '- **Total capacity:** $4096 \\times 2\\text{ bytes} = \\mathbf{8192\\text{ bytes}}$ ($8\\text{ KB}$).',
         ].join('\n\n'),
       },
       {
         label: '10(c)',
-        marks: 4,
-        question: 'Write the Boolean output equations from the given PLA dot-matrix diagram with inputs $P, Q, R$.',
+        marks: 2,
+        question: 'Determine the Boolean function $F$ implemented by the given PLA diagram with inputs $P, Q, R$.',
         answerMarkdown: [
-          'Reading the programmable AND-plane dots across vertical lines $P, P\', Q, Q\', R, R\'$:',
-          '- AND gate 1 (dots on $P, Q\', R$): $T_1 = P Q\' R$',
-          '- AND gate 2 (dots on $P, Q, R$): $T_2 = P Q R$',
-          '- AND gate 3 (dots on $P, Q\', R\'$): $T_3 = P Q\' R\'$',
-          '- Output OR gate sums all three product lines:',
-          '$$F = PQ\'R + PQR + PQ\'R\' = PR(Q\'+Q) + PQ\'R\' = PR + PQ\' = P(Q\' + R)$$',
+          'Reading programmed dots across vertical lines $P, P\', Q, Q\', R, R\'$:',
+          '- Top AND gate (dots on $P\', Q\', R$): $T_1 = P\' Q\' R$',
+          '- Middle AND gate (dots on $P\', Q, R$): $T_2 = P\' Q R$',
+          '- Bottom AND gate (dots on $P, Q\', R$): $T_3 = P Q\' R$',
+          '- Output OR gate sums all three product terms:',
+          '$$F = P\'Q\'R + P\'QR + PQ\'R = P\'R(Q\'+Q) + PQ\'R = R(P\' + PQ\') = \\mathbf{P\'R + Q\'R}$$',
         ].join('\n\n'),
       },
     ],
@@ -1271,58 +1543,65 @@ const dldPyq24to18Sections: ExamSection[] = [
   {
     id: 'pyq-jan24',
     label: 'Jan 2024 (EET1211)',
-    subtitle: 'Pages 1–4 · Complete End-Semester Solutions',
+    subtitle: 'Pages 1–4 · Complete End-Semester Solutions (Q1–Q10)',
     questions: [
       {
         id: 'pyq24-q1',
         number: 'Q1',
         title: 'Base Conversions, 1’s Complement & Weighted Codes',
-        topic: 'Number Systems',
+        topic: 'Number Systems & Codes',
         totalMarks: 6,
         parts: [
           {
             label: '1(a)',
             marks: 2,
-            question: 'Convert $(757.25)_{10}$ to binary, octal, hex, and BCD.',
+            question: 'Convert $(757.25)_{10}$ to hexadecimal and then to binary.',
             answerMarkdown:
-              '- Binary: $(1011110101.01)_2$\n- Octal: $(1365.2)_8$\n- Hex: $(2\\text{F}5.4)_{16}$\n- BCD: $(0111\\ 0101\\ 0111\\ .\\ 0010\\ 0101)_{\\text{BCD}}$',
+              '- Divide $757$ by $16$: $757 = 2\\cdot 16^2 + 15\\cdot 16 + 5 \\implies (2\\text{F}5)_{16}$; $0.25 \\times 16 = 4.0 \\implies \\mathbf{(2\\text{F}5.4)_{16}}$.\n- Expand each hex digit to 4 bits: `0010 1111 0101 . 0100` $= \\mathbf{(1011110101.01)_2}$.',
           },
           {
             label: '1(b)',
             marks: 2,
-            question: 'Perform $(-18)_{10} + 25_{10}$ in 6-bit 1’s complement.',
+            question: 'Perform $(-18)_{10} + 25_{10}$ in binary using 6-bit 1’s complement.',
             answerMarkdown:
-              '- $-18 = 101101_2$, $+25 = 011001_2$.\n- Sum $= 1\\ 000110_2$; add end-around carry $1 \\implies (000111)_2 = +7_{10}$.',
+              '- $+18 = 010010_2 \\implies -18 = 101101_2$ (1’s complement); $+25 = 011001_2$.\n- Add: $101101_2 + 011001_2 = 1\\ 000110_2$; add end-around carry $1 \\implies \\mathbf{(000111)_2 = (+7)_{10}}$.',
           },
           {
             label: '1(c)',
             marks: 2,
-            question: 'Convert $(753)_{10}$ to 6311 weighted code and Gray code.',
+            question: 'Represent $(753)_{10}$ in 6311 weighted code and Gray code.',
             answerMarkdown:
-              '- **6311 code:** $7 = 6+1 \\to 1010$, $5 = 3+1+1 \\to 0111$, $3 = 3 \\to 0100 \\implies (1010\\ 0111\\ 0100)_{6311}$.\n- **Gray code (of binary $753_{10} = 1011110001_2$):** $1110001001_{\\text{Gray}}$.',
+              '- **6311 code:** $7 = 6+1 \\to 1010,\\ 5 = 3+1+1 \\to 0111,\\ 3 = 3 \\to 0100 \\implies \\mathbf{(1010\\ 0111\\ 0100)_{6311}}$.\n- **Gray code:** Binary $753_{10} = 1011110001_2$; $G_i = B_i \\oplus B_{i+1} \\implies \\mathbf{(1110001001)_{\\text{Gray}}}$.',
           },
         ],
       },
       {
         id: 'pyq24-q2',
         number: 'Q2',
-        title: 'XOR Chains, Algebraic Proof & 2-Input NAND Realization',
-        topic: 'Boolean Algebra',
+        title: 'Cascaded XOR Gates, Algebraic Minimization & 2-Input NAND',
+        topic: 'Boolean Algebra & Gates',
         totalMarks: 6,
         parts: [
           {
             label: '2(a)',
             marks: 2,
-            question: 'Simplify $(1 \\oplus X) \\oplus (1 \\oplus X) \\oplus \\dots$ ($n$ times) and evaluate $(yz\' + x\'w)(xy\' + zw\')$.',
+            question: 'Write the expression for output $Y$ of the cascaded XOR gate chain ($1 \\oplus X \\oplus X \\oplus \\dots$ with $n$ XOR gates).',
             answerMarkdown:
-              '- Since $1 \\oplus X = X\'$, XORing $n$ copies gives **`0`** if $n$ is **even**, and **`X\'`** if $n$ is **odd**.\n- Product: $(yz\'+x\'w)(xy\'+zw\') = x y y\' z\' + y z\' z w\' + x x\' y\' w + x\' w w\' z = 0 + 0 + 0 + 0 = 0$.',
+              '- Gate 1 outputs $1 \\oplus X = X\'$; Gate 2 outputs $X\' \\oplus X = 1$; Gate 3 outputs $1 \\oplus X = X\'$, alternating every stage.\n- For $n$ XOR gates ($Y = 1 \\oplus X \\oplus \\dots \\oplus X$): **$Y = 1$** if $n$ is **even**, and **$Y = X\'$** if $n$ is **odd**.',
           },
           {
             label: '2(b)',
             marks: 2,
-            question: 'Realize $F = AB + CD$ using only 2-input NAND gates.',
+            question: 'Simplify $F = (yz\' + x\'w)(xy\' + zw\')$ to a minimum number of literals.',
             answerMarkdown:
-              '$$F = ((AB)\' \\cdot (CD)\')\'$$ — Requires exactly **three 2-input NAND gates**.',
+              '$$F = x(y y\')z\' + y(z\' z)w\' + (x\' x)y\'w + x\'(w w\')z = 0 + 0 + 0 + 0 = \\mathbf{0}$$',
+          },
+          {
+            label: '2(c)',
+            marks: 2,
+            question: 'Implement $F = AB + CD$ using only 2-input NAND gates.',
+            answerMarkdown:
+              '- Apply De Morgan’s law: $F = AB + CD = \\big[(AB)\' \\cdot (CD)\'\\big]\'$.\n- Realized with **three 2-input NAND gates**: Gate 1 computes $(AB)\'$, Gate 2 computes $(CD)\'$, and Gate 3 NANDs both outputs to produce $AB + CD$.',
           },
         ],
       },
@@ -1330,82 +1609,286 @@ const dldPyq24to18Sections: ExamSection[] = [
         id: 'pyq24-q3',
         number: 'Q3',
         title: 'K-Map Minimization, XOR+AND Form & Minimal POS',
-        topic: 'K-Maps',
+        topic: 'K-Maps & Logic Realization',
         totalMarks: 6,
         parts: [
           {
             label: '3(a)',
             marks: 2,
-            question: 'Minimize $\\sum m(0,3,7,8,9,11,12,13) + d(1,4,14,15)$ on K-map.',
+            question: 'Simplify $F(A,B,C,D) = \\sum m(0,3,7,8,9,11,12,13) + d(1,4,14,15)$ using K-map.',
             answerMarkdown:
-              '- Quad $\\{0,1,4,8?\\}$ wait: 1s/d at $0,1,4,12,8,9$: quad $\\{0,1,8,9\\} \\to B\'C\'$; quad $\\{8,9,12,13\\} \\to AC\'$; quad $\\{3,7,11,15\\} \\to CD$; quad $\\{12,13,14,15\\} \\to AB$.\n- Minimal SOP: $F = B\'C\' + CD + AC\'$ (check $m_0,3,7,8,9,11,12,13$ all covered!).',
+              '- Quad $\\{3,7,11,15\\} \\to CD$ (essential PI covering $m_3, m_7$).\n- Quad $\\{0,1,8,9\\} \\to B\'C\'$ (covers $m_0$).\n- Quad $\\{8,9,12,13\\} \\to AC\'$ (covers $m_8,m_9,m_{12},m_{13}$).\n- **Minimal SOP:** **$F = CD + B\'C\' + AC\'$**.',
           },
           {
             label: '3(b)',
             marks: 2,
-            question: 'Express $F = A\'B\'CD + A\'BCD\' + AB\'C\'D + ABC\'D\'$ using XOR and AND gates.',
+            question: 'Implement $F = A\'B\'CD + A\'BCD\' + AB\'C\'D + ABC\'D\'$ using exclusive-OR and AND gates.',
             answerMarkdown:
-              '$$F = A\'B(CD\' + ?)\\quad\\text{Wait: } A\'C(B\'D + BD\') + AC\'(B\'D + BD\') = (A\'C + AC\')(B \\oplus D) = (A \\oplus C)(B \\oplus D)$$',
+              '$$F = A\'C(B\'D + BD\') + AC\'(B\'D + BD\') = (A\'C + AC\')(B \\oplus D) = \\mathbf{(A \\oplus C)(B \\oplus D)}$$\nRequires **two 2-input XOR gates** feeding **one 2-input AND gate**.',
           },
           {
             label: '3(c)',
             marks: 2,
-            question: 'Find the minimum POS for $F(A,B,C,D) = \\sum m(1,3,4,5,6,7,9,12,13)$.',
+            question: 'Find the minimum POS expression for $F(A,B,C,D) = \\sum m(1,3,4,5,6,7,9,12,13)$ using K-map.',
             answerMarkdown:
-              '- Zeros at $\\{0,2,8,10,11,14,15\\}$:\n  - Quad $\\{0,2,8,10\\} \\to (B+D)$\n  - Quad $\\{10,11,14,15\\} \\to (A\'+C\')$\n- Minimal POS: **$F = (B + D)(A\' + C\')$**? Check zeros of $(B+D)(A\'+C\')$: $\{0,2,8,10\} \cup \{10,11,14,15\} = \{0,2,8,10,11,14,15\}$ — exact!',
+              '- Group the zeros $\\{0,2,8,10,11,14,15\\}$:\n  - Quad $\\{0,2,8,10\\} \\to (B + D)$\n  - Quad $\\{10,11,14,15\\} \\to (A\' + C\')$\n- **Minimal POS:** **$F = (B + D)(A\' + C\')$**.',
           },
         ],
       },
       {
         id: 'pyq24-q4',
         number: 'Q4',
-        title: 'PLA, Quine-McCluskey & Map-Entered Variables',
-        topic: 'QM & MEV',
+        title: 'PLA Circuit, Quine-McCluskey & Map-Entered Variables',
+        topic: 'PLDs, QM & MEV',
         totalMarks: 6,
         parts: [
           {
-            label: '4(a–b)',
-            marks: 4,
-            question: 'QM minimize $\\sum m(1,3,5,6,8,9,12,14,15) + d(4,10,13)$ and implement $(AB+AC+BC)\'$ & $AB+AC+ABC\'$ in PLA.',
+            label: '4(a)',
+            marks: 2,
+            question: 'Draw a PLA circuit implementing $F_1 = (AB+AC+BC)\'$ and $F_2 = AB + AC + ABC\'$.',
             answerMarkdown:
-              '- **PLA:** Expand $(AB+AC+BC)\' = A\'B\'+A\'C\'+B\'C\'$; $AB+AC+ABC\' = AB+AC$. Program 5 product terms.\n- **QM:** Essential PIs cover all minterms: $B\'C\'(8,9,1,?)\\to$ check groups: $\\{8,9,12,13\\}=AC\'$, $\\{1,5,9,13\\}=C\'D$, $\\{8,10,12,14\\}=AD\'$, $\\{4,5,6,7?\\}$/$\{4,6,12,14\}=BD\'$, $\\{14,15\\}=ABC$, $\\{1,3\\}=A\'B\'D$. Minimal cover: $F = C\'D + BD\' + ABC + A\'B\'D$ (check $8$: in $AC\'$ or $AD\'$, so include $AC\'$: $F = C\'D + BD\' + AC\' + ABC + A\'B\'D$).',
+              '- Expand to SOP: $F_1 = A\'B\' + A\'C\' + B\'C\'$, and $F_2 = AB + AC$ (absorbing $ABC\'$).\n- Program **5 AND product lines** ($A\'B\', A\'C\', B\'C\', AB, AC$) across inputs $A, B, C$; OR-plane sums lines $1..3$ for $F_1$ and lines $4..5$ for $F_2$.',
+          },
+          {
+            label: '4(b)',
+            marks: 2,
+            question: 'Find all prime implicants of $F(A,B,C,D) = \\sum m(1,3,5,6,8,9,12,14,15) + d(4,10,13)$ using Quine-McCluskey.',
+            answerMarkdown:
+              '- Grouping minterms & don’t-cares by bit count and combining pairs/quads yields **6 Prime Implicants**:\n  - Quads: $C\'D\\ (1,5,9,13)$, $BD\'\\ (4,6,12,14)$, $AC\'\\ (8,9,12,13)$, $AD\'\\ (8,10,12,14)$\n  - Pairs: $A\'B\'D\\ (1,3)$, $ABC\\ (14,15)$\n- Minimal cover: $F = A\'B\'D + C\'D + BD\' + ABC + AC\'$.',
           },
           {
             label: '4(c)',
             marks: 2,
-            question: 'MEV solve $F(A,B,C,D,E) = \\sum m(0,4,5,7,9) + d(6,11) + E(m_1+m_{15})$.',
+            question: 'Use MEV to solve $F(A,B,C,D,E) = \\sum m(0,4,5,7,9) + d(6,11) + E(m_1 + m_{15})$.',
             answerMarkdown:
-              'Same MEV map as Jan-2026 Q5(c): **$F = A\'B + A\'C\'D\' + AB\'D + E(A\'C\' + ACD)$**.',
+              '- Cover `1` cells $\\{0,4,5,7,9\\}$ with $d(6,11)$: $A\'B\\ (4,5,6,7) + A\'C\'D\'\\ (0,4) + AB\'D\\ (9,11)$.\n- Cover `E` cells $\\{1,15\\}$ treating `1`s and `d`s as don’t-cares: $E(A\'C\' + ACD)$.\n- **Result:** **$F = A\'B + A\'C\'D\' + AB\'D + E(A\'C\' + ACD)$**.',
           },
         ],
       },
       {
-        id: 'pyq24-q5to10',
-        number: 'Q5–Q10',
-        title: 'Code Converters, Priority Encoder ($D_0>D_1>D_2>D_3$) & Sync Down Counter',
-        topic: 'Combinational & Sequential Design',
-        totalMarks: 36,
+        id: 'pyq24-q5',
+        number: 'Q5',
+        title: '4-Bit Excess-3 to BCD Code Converter',
+        topic: 'Code Converters',
+        totalMarks: 6,
         parts: [
           {
-            label: 'Q5–Q6',
-            marks: 12,
-            question: 'Design 4-bit Excess-3 to BCD and 4-bit Binary to Gray converters.',
-            answerMarkdown:
-              '- **Excess-3 to BCD:** Subtract 3 ($+ 1101$ in 4-bit binary) using a 4-bit adder; valid inputs `0011`–`1100` map to `0000`–`1001`.\n- **Binary $B_3B_2B_1B_0$ to Gray $G_3G_2G_1G_0$:** $G_3 = B_3$, $G_2 = B_3 \\oplus B_2$, $G_1 = B_2 \\oplus B_1$, $G_0 = B_1 \\oplus B_0$ (requires three 2-input XOR gates).',
+            label: '5(a)',
+            marks: 2,
+            question: 'Write the truth table for the 4-bit Excess-3 $(W,X,Y,Z)$ to BCD $(A,B,C,D)$ converter.',
+            answerMarkdown: [
+              '| XS-3 $(WXYZ)$ | BCD $(ABCD)$ | XS-3 $(WXYZ)$ | BCD $(ABCD)$ |',
+              '|---|---|---|---|',
+              '| `0011` (3) | `0000` (0) | `1000` (8) | `0101` (5) |',
+              '| `0100` (4) | `0001` (1) | `1001` (9) | `0110` (6) |',
+              '| `0101` (5) | `0010` (2) | `1010` (10) | `0111` (7) |',
+              '| `0110` (6) | `0011` (3) | `1011` (11) | `1000` (8) |',
+              '| `0111` (7) | `0100` (4) | `1100` (12) | `1001` (9) |',
+              '*(Inputs `0000–0010` and `1101–1111` are don’t-care conditions $X$.)*',
+            ].join('\n'),
           },
           {
-            label: 'Q7–Q8',
-            marks: 12,
-            question: 'Full Adder (HDL + PAL) and 4-bit Priority Encoder with $D_0 > D_1 > D_2 > D_3$ priority.',
-            answerMarkdown:
-              '- **Reverse Priority Encoder ($D_0$ highest priority):**\n  - Valid $V = D_0 + D_1 + D_2 + D_3$\n  - $Y_1 = D_0\' D_1\' (D_2 + D_3)$\n  - $Y_0 = D_0\'(D_1 + D_2\' D_3)$',
+            label: '5(b)',
+            marks: 2,
+            question: 'Derive the minimized Boolean expression for each output of the Excess-3 to BCD converter.',
+            answerMarkdown: [
+              '- $A = WX + WYZ = W(X + YZ)$',
+              '- $B = X\'Y\' + X\'Z\' + XYZ = X\'(Y\' + Z\') + XYZ$',
+              '- $C = Y\'Z + YZ\' = Y \\oplus Z$',
+              '- $D = Z\'$',
+            ].join('\n'),
           },
           {
-            label: 'Q9–Q10',
-            marks: 12,
-            question: 'Full Subtractor with 3:8 decoder, D-FF tables, and 3-bit Synchronous Down Counter (T-FF).',
+            label: '5(c)',
+            marks: 2,
+            question: 'Draw the logic diagram for the 4-bit Excess-3 to BCD converter.',
             answerMarkdown:
-              '- **Full Subtractor via 3:8 Decoder:** $D = \\text{OR}(Y_1,Y_2,Y_4,Y_7)$, $B_{\\text{out}} = \\text{OR}(Y_1,Y_2,Y_3,Y_7)$.\n- **3-bit Sync Down Counter (T-FF):** `111 -> 110 -> ... -> 000`:\n  - $T_0 = 1$, $T_1 = Q_0\'$, $T_2 = Q_1\' Q_0\'$.',
+              '- Implement $D = Z\'$ (1 NOT), $C = Y \\oplus Z$ (1 XOR), $B = X\'(Y\'+Z\') + XYZ$ (AND-OR/XOR network), and $A = W(X + YZ)$ (AND/OR gates) from inputs $W, X, Y, Z$.',
+          },
+        ],
+      },
+      {
+        id: 'pyq24-q6',
+        number: 'Q6',
+        title: '4-Bit Binary to Gray Code Converter',
+        topic: 'Code Converters',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '6(a)',
+            marks: 2,
+            question: 'Write the truth table converting 4-bit Binary $(B_3B_2B_1B_0)$ to Gray code $(G_3G_2G_1G_0)$.',
+            answerMarkdown: [
+              '| Bin $B_3B_2B_1B_0$ | Gray $G_3G_2G_1G_0$ | Bin $B_3B_2B_1B_0$ | Gray $G_3G_2G_1G_0$ |',
+              '|---|---|---|---|',
+              '| `0000` | `0000` | `1000` | `1100` |',
+              '| `0001` | `0001` | `1001` | `1101` |',
+              '| `0010` | `0011` | `1010` | `1111` |',
+              '| `0011` | `0010` | `1011` | `1110` |',
+              '| `0100` | `0110` | `1100` | `1010` |',
+              '| `0101` | `0111` | `1101` | `1011` |',
+              '| `0110` | `0101` | `1110` | `1001` |',
+              '| `0111` | `0100` | `1111` | `1000` |',
+            ].join('\n'),
+          },
+          {
+            label: '6(b)',
+            marks: 2,
+            question: 'Derive the minimized Boolean expression for each Gray code output.',
+            answerMarkdown: '- $G_3 = B_3$, $\\ G_2 = B_3 \\oplus B_2$, $\\ G_1 = B_2 \\oplus B_1$, $\\ G_0 = B_1 \\oplus B_0$.',
+          },
+          {
+            label: '6(c)',
+            marks: 2,
+            question: 'Draw the logic diagram for the 4-bit Binary to Gray code converter.',
+            answerMarkdown:
+              '- Wire $B_3$ directly to $G_3$, and connect three 2-input XOR gates: $(B_3, B_2) \\to G_2$, $(B_2, B_1) \\to G_1$, and $(B_1, B_0) \\to G_0$.',
+          },
+        ],
+      },
+      {
+        id: 'pyq24-q7',
+        number: 'Q7',
+        title: 'Full Adder Design, HDL & PAL Implementation',
+        topic: 'Arithmetic & PLDs',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '7(a)',
+            marks: 2,
+            question: 'Design a Full Adder circuit.',
+            answerMarkdown:
+              '- **Truth table:** $S = \\sum m(1,2,4,7)$, $C_{\\text{out}} = \\sum m(3,5,6,7)$.\n- **Equations:** $S = A \\oplus B \\oplus C_{\\text{in}}$, $C_{\\text{out}} = AB + C_{\\text{in}}(A \\oplus B)$ (two Half Adders + one OR gate).',
+          },
+          {
+            label: '7(b)',
+            marks: 2,
+            question: 'Write the HDL description of a Full Adder circuit.',
+            answerMarkdown: [
+              '```verilog',
+              'module full_adder (input A, B, Cin, output S, Cout);',
+              '  assign S    = A ^ B ^ Cin;',
+              '  assign Cout = (A & B) | (Cin & (A ^ B));',
+              'endmodule',
+              '```',
+            ].join('\n'),
+          },
+          {
+            label: '7(c)',
+            marks: 2,
+            question: 'Implement a Full Adder using Programmable Array Logic (PAL).',
+            answerMarkdown:
+              '- Program 4 AND lines for $S = A\'B\'C_{\\text{in}} + A\'BC_{\\text{in}}\' + AB\'C_{\\text{in}}\' + ABC_{\\text{in}}$ into OR gate 1, and 3 AND lines for $C_{\\text{out}} = AB + AC_{\\text{in}} + BC_{\\text{in}}$ into OR gate 2.',
+          },
+        ],
+      },
+      {
+        id: 'pyq24-q8',
+        number: 'Q8',
+        title: '4-Input Priority Encoder (D₀ > D₁ > D₂ > D₃)',
+        topic: 'Encoders & HDL',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '8(a)',
+            marks: 2,
+            question: 'Derive the minimized expressions for outputs $X, Y, V$ with priority $D_0 > D_1 > D_2 > D_3$.',
+            answerMarkdown: [
+              '| $D_3D_2D_1D_0$ | $X$ | $Y$ | $V$ |',
+              '|---|---|---|---|',
+              '| `0000` | $\\times$ | $\\times$ | `0` |',
+              '| `xxx1` ($D_0=1$) | `0` | `0` | `1` |',
+              '| `xx10` ($D_1=1$) | `0` | `1` | `1` |',
+              '| `x100` ($D_2=1$) | `1` | `0` | `1` |',
+              '| `1000` ($D_3=1$) | `1` | `1` | `1` |',
+              '- **Minimized:** $V = D_0 + D_1 + D_2 + D_3$, $X = D_0\'D_1\'$, $Y = D_0\'(D_1 + D_2\')$.',
+            ].join('\n'),
+          },
+          {
+            label: '8(b)',
+            marks: 2,
+            question: 'Draw the logic circuit diagram for the priority encoder.',
+            answerMarkdown:
+              '- 4-input OR gate produces $V = D_0+D_1+D_2+D_3$; AND gate $(D_0\', D_1\')$ gives $X$; OR gate $(D_1, D_2\')$ followed by AND with $D_0\'$ gives $Y$.',
+          },
+          {
+            label: '8(c)',
+            marks: 2,
+            question: 'Write the Verilog HDL code for the priority encoder.',
+            answerMarkdown: [
+              '```verilog',
+              'module prio_enc_4to2 (input [3:0] D, output reg X, Y, output V);',
+              '  assign V = |D;',
+              '  always @(*) begin',
+              '    if (D[0])      {X, Y} = 2\'b00;',
+              '    else if (D[1]) {X, Y} = 2\'b01;',
+              '    else if (D[2]) {X, Y} = 2\'b10;',
+              '    else if (D[3]) {X, Y} = 2\'b11;',
+              '    else           {X, Y} = 2\'bxx;',
+              '  end',
+              'endmodule',
+              '```',
+            ].join('\n'),
+          },
+        ],
+      },
+      {
+        id: 'pyq24-q9',
+        number: 'Q9',
+        title: '2×1 MUX, Decoder Full Subtractor & D Flip-Flop Tables',
+        topic: 'Combinational & Flip-Flops',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '9(a)',
+            marks: 2,
+            question: 'Explain a $2 \\times 1$ Multiplexer with truth table and logic diagram.',
+            answerMarkdown:
+              '- Selects one of two data lines ($I_0, I_1$) via select $S$: $S=0 \\implies Y=I_0$, $S=1 \\implies Y=I_1$.\n- **Equation:** $Y = S\'I_0 + SI_1$ (1 NOT, 2 AND, 1 OR gate).',
+          },
+          {
+            label: '9(b)',
+            marks: 2,
+            question: 'Implement a Full Subtractor using a 3:8 decoder and external OR gates.',
+            answerMarkdown:
+              '- Connect $(X, Y, B_{\\text{in}})$ to decoder inputs $(A_2, A_1, A_0)$.\n- **Difference:** $D = \\sum m(1,2,4,7)$ via 4-input OR on $m_1,m_2,m_4,m_7$.\n- **Borrow:** $B_{\\text{out}} = \\sum m(1,2,3,7)$ via 4-input OR on $m_1,m_2,m_3,m_7$.',
+          },
+          {
+            label: '9(c)',
+            marks: 2,
+            question: 'Give the characteristic table and excitation table of a D Flip-Flop.',
+            answerMarkdown:
+              '- **Characteristic table:** $D=0 \\implies Q(t+1)=0$; $D=1 \\implies Q(t+1)=1$ (equation: $Q(t+1) = D$).\n- **Excitation table:** $0\\to 0 \\Rightarrow D=0$; $0\\to 1 \\Rightarrow D=1$; $1\\to 0 \\Rightarrow D=0$; $1\\to 1 \\Rightarrow D=1$ ($D = Q(t+1)$).',
+          },
+        ],
+      },
+      {
+        id: 'pyq24-q10',
+        number: 'Q10',
+        title: '3-Bit Synchronous Down Counter (T Flip-Flops)',
+        topic: 'Synchronous Counters',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '10(a)',
+            marks: 2,
+            question: 'Draw the state diagram and state table for a 3-bit synchronous down counter.',
+            answerMarkdown:
+              '- **Cyclic state diagram:** $111 \\to 110 \\to 101 \\to 100 \\to 011 \\to 010 \\to 001 \\to 000 \\to 111$.\n- **State table:** Each present state $(Q_2Q_1Q_0)$ transitions to $(Q_2Q_1Q_0 - 1) \\bmod 8$ with T-FF excitations $T_i = Q_i \\oplus Q_i^+$.',
+          },
+          {
+            label: '10(b)',
+            marks: 2,
+            question: 'Derive the simplified T Flip-Flop input equations for the 3-bit down counter.',
+            answerMarkdown:
+              '- **LSB:** $T_0 = 1$ (toggles every clock).\n- **Middle bit:** $T_1 = Q_0\'$ ($Q_1$ toggles whenever $Q_0=0$).\n- **MSB:** $T_2 = Q_1\'Q_0\'$ ($Q_2$ toggles only when $Q_1Q_0 = 00$).',
+          },
+          {
+            label: '10(c)',
+            marks: 2,
+            question: 'Draw the logic diagram of the 3-bit synchronous down counter.',
+            answerMarkdown:
+              '- Wire a common `CLK` to all three T-FFs ($Q_2, Q_1, Q_0$); tie $T_0 = 1$, connect $Q_0\'$ to $T_1$, and feed $Q_1\'$ and $Q_0\'$ through a 2-input AND gate into $T_2$.',
           },
         ],
       },
@@ -1414,64 +1897,352 @@ const dldPyq24to18Sections: ExamSection[] = [
   {
     id: 'pyq-jan23',
     label: 'Jan 2023 (EET1211)',
-    subtitle: 'Pages 5–8 · Number Systems, K-Maps, Counters & PLA',
-    questions: dldJan2023Questions,
+    subtitle: 'Pages 5–8 · 60 Marks End-Semester Paper',
+    questions: [
+      {
+        id: 'pyq23-ref',
+        number: 'Q1–Q10',
+        title: 'Complete Solutions Available in Dedicated Jan 2023 Paper Tab',
+        topic: 'End-Sem Jan 2023',
+        totalMarks: 60,
+        parts: [
+          {
+            label: 'Q1–Q10',
+            marks: 60,
+            question: 'Where are all 30 sub-part solutions (1(a)–10(c)) for the Jan 2023 paper?',
+            answerMarkdown:
+              '- Pages 5–8 of this PDF contain the exact same **EET1211 Jan 2023** paper.\n- Open the **DLD Jan 2023** tab in the sidebar for all 30 individual 2-mark solutions (`1(a)` through `10(c)`), including Q8(b) 8:1 MUX, Q9(b) JK circuit, and Q10(c) PLA dot-matrix.',
+          },
+        ],
+      },
+    ],
   },
   {
     id: 'pyq-dec19',
     label: 'Dec 2019 (CSE1011)',
-    subtitle: 'Pages 9–11 · Base Equation, +2/-3 Circuit, DRAM & 12-Bit Hamming',
+    subtitle: 'Pages 9–11 · 60 Marks End-Semester Paper',
     questions: [
       {
         id: 'pyq19d-q1',
-        number: 'Q1–Q4',
-        title: 'Base Discovery ($b=6$), 2’s Comp, Canonical, Odd Parity & NAND',
-        topic: 'Number Systems & Boolean Design',
-        totalMarks: 24,
+        number: 'Q1',
+        title: 'Base Conversions, BCD/XS-3 & Quadratic Base Equation',
+        topic: 'Number Systems & Codes',
+        totalMarks: 6,
         parts: [
           {
-            label: 'Q1(c)',
+            label: '1(a)',
             marks: 2,
-            question: 'Find base $b$ if $X^2 - 13_b X + 22_b = 0$ has roots $X=7$ and $X=2$.',
+            question: 'Convert $(123)_{10}$ and $(725.25)_{10}$ into octal and hexadecimal.',
             answerMarkdown:
-              '- Sum of roots: $7 + 2 = 9 = (13)_b = b + 3 \\implies b = 6$.\n- Check product of roots: $7 \\times 2 = 14 = (22)_6 = 2(6)+2 = 14$. Hence **`b = 6`**.',
+              '- $(123)_{10} = (173)_8 = (7\\text{B})_{16}$.\n- $(725.25)_{10}$: $725 = (1325)_8 = (2\\text{D}5)_{16}$; $0.25\\times 8 = 2 \\Rightarrow (.2)_8$, $0.25\\times 16 = 4 \\Rightarrow (.4)_{16}$ $\\implies \\mathbf{(1325.2)_8 = (2\\text{D}5.4)_{16}}$.',
           },
           {
-            label: 'Q2–Q4',
-            marks: 16,
-            question: '2’s comp subtraction, Odd parity generator, Dual of XNOR = Complement proof.',
+            label: '1(b)',
+            marks: 2,
+            question: 'Represent decimal `2231` in BCD and Excess-3 codes.',
             answerMarkdown:
-              '- **3-bit Odd Parity:** $P_{\\text{odd}} = (x \\oplus y \\oplus z)\'$.\n- **Dual of 3-var XNOR:** $(x \\oplus y \\oplus z)\'^D$: swapping $+ \\leftrightarrow \\cdot$ on standard SOP of XNOR yields the standard POS of XOR $= (x \\oplus y \\oplus z) = (\\text{XNOR})\'$.',
+              '- **BCD (8421):** `0010 0010 0011 0001`.\n- **Excess-3 (+3 per digit: 5,5,6,4):** `0101 0101 0110 0100`.',
+          },
+          {
+            label: '1(c)',
+            marks: 2,
+            question: 'Determine base $b$ if $X^2 - 13X + 22 = 0$ has roots $X = 7$ and $X = 2$.',
+            answerMarkdown:
+              '- Sum of roots: $7 + 2 = 9 = (13)_b = b + 3 \\implies \\mathbf{b = 6}$.\n- Verification (product): $7 \\times 2 = 14_{10} = 2(6) + 2 = (22)_6$.',
           },
         ],
       },
       {
-        id: 'pyq19d-q5to10',
-        number: 'Q5–Q10',
-        title: '+2 / -3 Arithmetic Circuit, 16:1 MUX, DRAM & Hamming Code `000010101010`',
-        topic: 'Combinational, Sequential & Memory',
-        totalMarks: 36,
+        id: 'pyq19d-q2',
+        number: 'Q2',
+        title: '2’s Complement Subtraction, De Morgan’s Theorem & Duality',
+        topic: 'Arithmetic & Boolean Algebra',
+        totalMarks: 6,
         parts: [
           {
-            label: 'Q5',
-            marks: 6,
-            question: 'Design a 3-bit circuit adding $+2$ for inputs $0..3$ and subtracting $3$ for inputs $4..7$.',
+            label: '2(a)',
+            marks: 2,
+            question: 'Given $X = 1010100_2$ and $Y = 1000011_2$, compute $X-Y$ and $Y-X$ using 2’s complement.',
             answerMarkdown:
-              'For 3-bit input $A_2A_1A_0$: when $A_2=0$ ($0..3$), output $= A+2$; when $A_2=1$ ($4..7$), output $= A-3$:\n- $Y_0 = A_2 \\oplus A_0$\n- $Y_1 = A_2\' A_1\' + A_2 A_1 A_0$\n- $Y_2 = A_2\' A_1 + A_2 A_1 A_0\'$ (equivalently verify directly on 8-row truth table).',
+              '- **$X - Y$:** $1010100 + (0111100 + 1) = 1010100 + 0111101 = \\cancel{1}\\,0010001_2$ (carry discarded $\\implies \\mathbf{+0010001_2 = +17_{10}}$).\n- **$Y - X$:** $1000011 + 0101100 = 1101111_2$ (no carry $\\implies -(0010001_2) = \\mathbf{-17_{10}}$).',
           },
           {
-            label: 'Q7–Q9',
-            marks: 18,
-            question: 'Custom 2-bit-controlled FF (`00:0, 01:Hold, 10:Comp, 11:1`), Mod-11 Async & BCD Down Counter.',
+            label: '2(b)',
+            marks: 2,
+            question: 'State De Morgan’s theorem and find the complement of $F_1 = x\'yz\' + x\'y\'z$.',
             answerMarkdown:
-              '- **Characteristic Eq ($A,B$ controls):** $Q^+ = A B\' Q\' + A B + A\' B Q = A Q\' + B Q$ (verify: $00\\to 0, 01\\to Q, 10\\to Q\', 11\\to 1$!).\n- **Mod-11 Async Counter:** 4 FFs counting `0000`–`1010`, reset via NAND gate detecting `1011` ($Q_3 Q_1 Q_0$).',
+              '- **De Morgan’s laws:** $(A+B)\' = A\'B\'$ and $(AB)\' = A\'+B\'$.\n- $F_1\' = (x+y\'+z)(x+y+z\') = x + yz + y\'z\'$.',
           },
           {
-            label: 'Q10',
-            marks: 6,
-            question: '10 row + 12 col DRAM capacity and decode 12-bit Hamming word `000010101010` (even parity).',
+            label: '2(c)',
+            marks: 2,
+            question: 'Find the dual of $F = xy\' + (y + z)(x + z\')$.',
             answerMarkdown:
-              '- **DRAM capacity:** $2^{10+12} = 2^{22} = 4\\text{ Mbits}$ (4,194,304 cells).\n- **12-bit Hamming Decode ($P_1, P_2, D_3, P_4, D_5, D_6, D_7, P_8, D_9, D_{10}, D_{11}, D_{12}$):** `0 0 0 0 1 0 1 0 1 0 1 0`:\n  - $C_1 (1,3,5,7,9,11) = 0\\oplus 0\\oplus 1\\oplus 1\\oplus 1\\oplus 1 = 0$\n  - $C_2 (2,3,6,7,10,11) = 0\\oplus 0\\oplus 0\\oplus 1\\oplus 0\\oplus 1 = 0$\n  - $C_4 (4,5,6,7,12) = 0\\oplus 1\\oplus 0\\oplus 1\\oplus 0 = 0$\n  - $C_8 (8,9,10,11,12) = 0\\oplus 1\\oplus 0\\oplus 1\\oplus 0 = 0$\n- Syndrome $C_8C_4C_2C_1 = 0000 \\implies$ **No error!** Extracted 8-bit data ($D_3 D_5 D_6 D_7 D_9 D_{10} D_{11} D_{12}$): **`01011010`**.',
+              '- Swap AND $\\leftrightarrow$ OR (and $0 \\leftrightarrow 1$): **$F^D = (x + y\')(yz + xz\')$**.',
+          },
+        ],
+      },
+      {
+        id: 'pyq19d-q3',
+        number: 'Q3',
+        title: 'Canonical SOP/POS, NOR-Only Realization & K-Map Reduction',
+        topic: 'Gate Minimization',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '3(a)',
+            marks: 2,
+            question: 'Express $F(w,x,y,z) = (w + xy\')(x + y\'z)$ in canonical SOP and canonical POS.',
+            answerMarkdown:
+              '- Expand: $F = wx + wy\'z + xy\'$.\n- **Canonical SOP:** $\\sum m(4, 5, 9, 12, 13, 14, 15)$.\n- **Canonical POS:** $\\prod M(0, 1, 2, 3, 6, 7, 8, 10, 11)$.',
+          },
+          {
+            label: '3(b)',
+            marks: 2,
+            question: 'Implement $F(x_1, x_2, x_3) = \\sum(1, 2, 3, 4, 7)$ using NOR gates only.',
+            answerMarkdown:
+              '- Maxterms: $\\prod M(0, 5, 6) = (x_1+x_2+x_3)(x_1\'+x_2+x_3\')(x_1\'+x_2\'+x_3)$.\n- **2-level NOR:** $F = \\big[(x_1+x_2+x_3)\' + (x_1\'+x_2+x_3\')\' + (x_1\'+x_2\'+x_3)\'\\big]\'$.',
+          },
+          {
+            label: '3(c)',
+            marks: 2,
+            question: 'Simplify $F(w,x,y,z) = \\sum(2, 3, 6, 10, 12, 13, 14, 15)$ using a K-map.',
+            answerMarkdown:
+              '- Quads: $\\{12,13,14,15\\} \\to wx$, $\\{2,6,10,14\\} \\to yz\'$; pair $\\{2,3\\} \\to w\'x\'y$.\n- **Result:** **$F = wx + yz\' + w\'x\'y$**.',
+          },
+        ],
+      },
+      {
+        id: 'pyq19d-q4',
+        number: 'Q4',
+        title: 'Odd Parity Generator, NAND Complement & XNOR Dual',
+        topic: 'Combinational Logic & Gates',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '4(a)',
+            marks: 2,
+            question: 'Design a 3-bit odd parity generator circuit.',
+            answerMarkdown:
+              '- Parity bit $P = 1$ when $(x,y,z)$ has an even number of `1`s so total `1`s in $(x,y,z,P)$ is odd.\n- **Equation:** $P = (x \\oplus y \\oplus z)\' = x \\odot y \\odot z$ (two 2-input XOR gates + 1 NOT gate).',
+          },
+          {
+            label: '4(b)',
+            marks: 2,
+            question: 'Find the complement of $F(A,B,C,D) = \\sum(0,1,2,3,4,8,9,12)$ and draw its NAND diagram.',
+            answerMarkdown:
+              '- $F\' = \\sum m(5,6,7,10,11,13,14,15)$.\n- K-map pairs/quads: $\\{5,7,13,15\\}\\to BD$, $\\{6,7,14,15\\}\\to BC$, $\\{10,11,14,15\\}\\to AC \\implies \\mathbf{F\' = BD + BC + AC}$.\n- **NAND:** $F\' = [(BD)\'(BC)\'(AC)\']\'$.',
+          },
+          {
+            label: '4(c)',
+            marks: 2,
+            question: 'Find the dual of the XNOR gate ($F = xy + x\'y\'$).',
+            answerMarkdown:
+              '- $F^D = (x + y)(x\' + y\') = xy\' + x\'y = x \\oplus y = (x \\odot y)\'$ (the **XOR** gate).',
+          },
+        ],
+      },
+      {
+        id: 'pyq19d-q5',
+        number: 'Q5',
+        title: '3-Bit +2 / −3 Arithmetic Circuit & Verilog HDL',
+        topic: 'Combinational Design & HDL',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '5(a)',
+            marks: 2,
+            question: 'Write the truth table for inputs $X,Y,Z$ producing $A,B,C$ ($+2$ for `0–3`, $-3$ for `4–7`).',
+            answerMarkdown: [
+              '| $XYZ$ | Output $ABC$ | $XYZ$ | Output $ABC$ |',
+              '|---|---|---|---|',
+              '| `000` (0) | `010` (2) | `100` (4) | `001` (1) |',
+              '| `001` (1) | `011` (3) | `101` (5) | `010` (2) |',
+              '| `010` (2) | `100` (4) | `110` (6) | `011` (3) |',
+              '| `011` (3) | `101` (5) | `111` (7) | `100` (4) |',
+            ].join('\n'),
+          },
+          {
+            label: '5(b)',
+            marks: 2,
+            question: 'Derive the minimized equations and draw the logic diagram for $A, B, C$.',
+            answerMarkdown:
+              '- $A = \\sum m(2,3,7) = X\'Y + YZ = Y(X\'+Z)$.\n- $B = \\sum m(0,1,5,6) = X\'Y\' + Y\'Z + XYZ\'$.\n- $C = \\sum m(1,3,4,6) = X \\oplus Z$.',
+          },
+          {
+            label: '5(c)',
+            marks: 2,
+            question: 'Write the Verilog HDL code for the $+2/-3$ circuit.',
+            answerMarkdown: [
+              '```verilog',
+              'module add2_sub3 (input X, Y, Z, output A, B, C);',
+              '  assign A = Y & (~X | Z);',
+              '  assign B = (~X & ~Y) | (~Y & Z) | (X & Y & ~Z);',
+              '  assign C = X ^ Z;',
+              'endmodule',
+              '```',
+            ].join('\n'),
+          },
+        ],
+      },
+      {
+        id: 'pyq19d-q6',
+        number: 'Q6',
+        title: '16:1 MUX Design, 3:8 Decoder Realization & Verilog 2:1 MUX',
+        topic: 'Multiplexers & Decoders',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '6(a)',
+            marks: 2,
+            question: 'Construct a $16 \\times 1$ Multiplexer using two $8 \\times 1$ MUXes and one $2 \\times 1$ MUX.',
+            answerMarkdown:
+              '- Feed inputs $I_0\\dots I_7$ into the upper $8\\times 1$ MUX and $I_8\\dots I_{15}$ into the lower $8\\times 1$ MUX, both controlled by $(S_2, S_1, S_0)$.\n- Connect their two outputs to the data inputs of a $2\\times 1$ MUX controlled by $S_3$ (MSB).',
+          },
+          {
+            label: '6(b)',
+            marks: 2,
+            question: 'Implement $F_1 = \\sum(0,5,7)$ and $F_2 = \\sum(2,3,4)$ using a 3:8 decoder and external OR gates.',
+            answerMarkdown:
+              '- Connect $(x,y,z)$ to the 3:8 decoder inputs.\n- **$F_1$:** 3-input OR gate on outputs $m_0, m_5, m_7$.\n- **$F_2$:** 3-input OR gate on outputs $m_2, m_3, m_4$.',
+          },
+          {
+            label: '6(c)',
+            marks: 2,
+            question: 'Write Verilog HDL code for a 2:1 Multiplexer with Enable.',
+            answerMarkdown: [
+              '```verilog',
+              'module mux2to1_en (input I0, I1, S, En, output Y);',
+              '  assign Y = En ? (S ? I1 : I0) : 1\'b0;',
+              'endmodule',
+              '```',
+            ].join('\n'),
+          },
+        ],
+      },
+      {
+        id: 'pyq19d-q7',
+        number: 'Q7',
+        title: 'Edge-Triggered D-FF, Custom Flip-Flop & JK via D-FF + MUX',
+        topic: 'Latches & Flip-Flops',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '7(a)',
+            marks: 2,
+            question: 'Explain the construction of a positive-edge-triggered D Flip-Flop.',
+            answerMarkdown:
+              '- Built from three cross-coupled SR-NAND latches (two input latches capture $D$ while $\\text{CLK}=0$ and lock it when $\\text{CLK}: 0\\to 1$, driving the output SR latch).\n- Only transitions at the rising clock edge propagate to $Q$, preventing transparency.',
+          },
+          {
+            label: '7(b)',
+            marks: 2,
+            question: 'Derive the characteristic equation of a flip-flop with $AB=00\\to 0,\\ 01\\to Q,\\ 10\\to Q\',\\ 11\\to 1$.',
+            answerMarkdown:
+              '- From the table: $Q(t+1) = A\'BQ + AB\'Q\' + AB = AB(Q+Q\') + A\'BQ + AB\'Q\' = \\mathbf{AQ\' + BQ}$.',
+          },
+          {
+            label: '7(c)',
+            marks: 2,
+            question: 'Implement a JK Flip-Flop using a D Flip-Flop, a 2:1 MUX, and an inverter.',
+            answerMarkdown:
+              '- Characteristic equation: $Q(t+1) = JQ\' + K\'Q$.\n- Tie $Q$ to the 2:1 MUX select line ($S = Q$), connect $I_0 = J$ and $I_1 = K\'$ (via the inverter), and wire the MUX output to $D$.',
+          },
+        ],
+      },
+      {
+        id: 'pyq19d-q8',
+        number: 'Q8',
+        title: '3-Bit PISO Shift Register, D-FF HDL & Sequential Analysis',
+        topic: 'Registers & Sequential Analysis',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '8(a)',
+            marks: 2,
+            question: 'Explain a 3-bit PISO shift register and count clock pulses for an 8-bit input `10111101`.',
+            answerMarkdown:
+              '- **PISO:** Loads all bits in parallel when $\\overline{\\text{Shift}}/\\text{Load}=0$, then shifts serially per clock when $\\overline{\\text{Shift}}/\\text{Load}=1$.\n- **8-bit input `(10111101)`:** **1 clock** to load all 8 bits + **7 shift clocks** to output the remaining 7 bits = **8 clock pulses**.',
+          },
+          {
+            label: '8(b)',
+            marks: 2,
+            question: 'Write the Verilog HDL code for a D Flip-Flop.',
+            answerMarkdown: [
+              '```verilog',
+              'module d_ff (input D, clk, output reg Q);',
+              '  always @(posedge clk)',
+              '    Q <= D;',
+              'endmodule',
+              '```',
+            ].join('\n'),
+          },
+          {
+            label: '8(c)',
+            marks: 2,
+            question: 'Find the state equations for a sequential circuit with $J_A=x,\\ K_A=B\',\\ J_B=x,\\ K_B=A$.',
+            answerMarkdown:
+              '- Using $Q(t+1) = JQ\' + K\'Q$:\n  - **$A(t+1)$:** $xA\' + (B\')\'A = \\mathbf{xA\' + AB}$.\n  - **$B(t+1)$:** $xB\' + A\'B = \\mathbf{xB\' + A\'B}$.',
+          },
+        ],
+      },
+      {
+        id: 'pyq19d-q9',
+        number: 'Q9',
+        title: 'Sequential Classification, Mod-11 Async Counter & BCD Sync Down Counter',
+        topic: 'Counters',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '9(a)',
+            marks: 2,
+            question: 'Define sequential circuits and distinguish synchronous vs. asynchronous sequential circuits.',
+            answerMarkdown:
+              '- **Sequential circuit:** Output depends on both present inputs and stored past state (memory).\n- **Synchronous:** All flip-flops share a global clock; **Asynchronous:** No common clock—ripple/input transitions trigger subsequent stages.',
+          },
+          {
+            label: '9(b)',
+            marks: 2,
+            question: 'Design a Mod-11 asynchronous up counter using T Flip-Flops.',
+            answerMarkdown:
+              '- Use 4 negative-edge T-FFs ($T_0=T_1=T_2=T_3=1$, ripple clock $Q_i \\to \\text{CLK}_{i+1}$).\n- Detect binary `11` ($1011_2$: $Q_3=1, Q_1=1, Q_0=1$) with a 3-input NAND gate $\\overline{\\text{CLR}} = (Q_3 Q_1 Q_0)\'$ to asynchronously reset all FFs back to `0000`.',
+          },
+          {
+            label: '9(c)',
+            marks: 2,
+            question: 'Draw the state diagram and state table for a BCD synchronous down counter.',
+            answerMarkdown:
+              '- **State diagram:** $1001(9) \\to 1000(8) \\to 0111(7) \\to \\dots \\to 0000(0) \\to 1001(9)$ (states `1010–1111` unused/don’t-care).\n- **State table:** Maps each BCD state $Q_3Q_2Q_1Q_0 \\in [1,9]$ to $(N-1)$, and `0000` $\\to$ `1001`.',
+          },
+        ],
+      },
+      {
+        id: 'pyq19d-q10',
+        number: 'Q10',
+        title: 'RAM vs. ROM, DRAM Capacity & Hamming Error Correction',
+        topic: 'Memory & Error Correction',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '10(a)',
+            marks: 2,
+            question: 'Compare RAM and ROM.',
+            answerMarkdown:
+              '- **RAM:** Volatile read/write working memory (SRAM uses flip-flops; DRAM uses capacitors requiring refresh).\n- **ROM:** Non-volatile permanent/semi-permanent memory (MASK, PROM, EPROM, EEPROM) used for firmware/lookup tables.',
+          },
+          {
+            label: '10(b)',
+            marks: 2,
+            question: 'Determine the storage capacity of a DRAM with 10 row address lines and 12 column address lines.',
+            answerMarkdown:
+              '- Total cells $= 2^{10} \\times 2^{12} = 2^{22} = 4{,}194{,}304\\text{ bits} = \\mathbf{4\\text{ Mbits}}$ (or $512\\text{ KB}$ if byte-wide).',
+          },
+          {
+            label: '10(c)',
+            marks: 2,
+            question: 'Verify and decode the 12-bit even-parity Hamming code `000010101010` ($p_1,p_2,d_3,p_4,d_5..d_7,p_8,d_9..d_{12}$).',
+            answerMarkdown:
+              '- Syndrome checks (even parity): $c_1(1,3,5,7,9,11)=0\\oplus0\\oplus1\\oplus1\\oplus1\\oplus1=0$; $c_2(2,3,6,7,10,11)=0$; $c_4(4..7)=0$; $c_8(8..12)=0$.\n- **Syndrome = `0000` (no error).** Extracted 8-bit data $(d_3,d_5,d_6,d_7,d_9,d_{10},d_{11},d_{12})$ = **`01011010`**.',
           },
         ],
       },
@@ -1480,35 +2251,318 @@ const dldPyq24to18Sections: ExamSection[] = [
   {
     id: 'pyq-apr19',
     label: 'Apr 2019 (EET1021)',
-    subtitle: 'Pages 12–15 · Conversions, 5:32 Decoder, IC 74155 & Counters',
+    subtitle: 'Pages 12–15 · 60 Marks End-Semester Paper',
     questions: [
       {
-        id: 'pyq19a-all',
-        number: 'Q1–Q10',
-        title: 'April 2019 Complete Solutions Summary',
-        topic: 'All Units (1–5)',
-        totalMarks: 60,
+        id: 'pyq19a-q1',
+        number: 'Q1',
+        title: 'Base Conversions, 1’s Complement Subtraction & Binary-to-BCD',
+        topic: 'Number Systems & Codes',
+        totalMarks: 6,
         parts: [
           {
-            label: 'Q1–Q3',
-            marks: 18,
-            question: 'Binary $(1110.11)_2$ & $(111100.101)_2$ conversions, K-map $\\sum m(1,2,3,4,6,7)+d(0,5)$, and gate diagram $Z$.',
+            label: '1(a)',
+            marks: 2,
+            question: 'Convert $(1110.11)_2$ to decimal and octal.',
             answerMarkdown:
-              '- $(1110.11)_2 = (14.75)_{10} = (16.6)_8$.\n- $(111100.101)_2 = (60.625)_{10} = (0110\\ 0000\\ .\\ 0110\\ 0010\\ 0101)_{\\text{BCD}}$.\n- $100_2 - 1100_2$ (4-bit 1’s comp): $0100 + 0011 = 0111 \\to -(1000)_2 = -8_{10}$.\n- $\\sum m(1,2,3,4,6,7)+d(0,5)$ covers the entire 3-variable map $\\implies F = 1$.',
+              '- **Decimal:** $8+4+2 + 0.5 + 0.25 = \\mathbf{(14.75)_{10}}$.\n- **Octal:** Group in 3s (`001 110 . 110`) $= \\mathbf{(16.6)_8}$.',
           },
           {
-            label: 'Q4–Q8',
-            marks: 30,
-            question: '5-to-32 decoder via 2:4/3:8, Priority Encoder $D_3>D_2>D_1>D_0$, and 8:1 MUX design.',
+            label: '1(b)',
+            marks: 2,
+            question: 'Perform $(100)_2 - (1100)_2$ using 1’s complement.',
             answerMarkdown:
-              '- **5:32 Decoder:** Use one 2:4 decoder for $(A_4,A_3)$ whose 4 outputs drive the Enable pins of four 3:8 decoders fed by $(A_2,A_1,A_0)$.\n- **MUX $\\sum m(1,2,3,7)$ with 4:1 MUX ($S_1=A,S_0=B$):** $I_0=C, I_1=1, I_2=0, I_3=C$.',
+              '- Pad to 4 bits: `0100 - 1100` $= 0100 + (1100)\'_{1\\text{\'s}} = 0100 + 0011 = 0111_2$.\n- No end-around carry $\\implies$ result is negative (1’s comp of `0111`): **$-(1000)_2 = -8_{10}$**.',
           },
           {
-            label: 'Q9–Q10',
-            marks: 12,
-            question: '2-bit Async Down Counter (JK) and 3-bit Sync Up Counter (T-FF).',
+            label: '1(c)',
+            marks: 2,
+            question: 'Convert $(111100.101)_2$ into BCD.',
             answerMarkdown:
-              '- **Async `3,2,1,0`:** Negative-edge JK FFs ($J=K=1$) with $Q_0\'$ clocking FF1.\n- **3-bit Sync Up Counter (T-FF):** $T_0 = 1, T_1 = Q_0, T_2 = Q_1 Q_0$.',
+              '- Convert to decimal first: $32+16+8+4 + 0.5 + 0.125 = (60.625)_{10}$.\n- Encode each decimal digit in 4-bit BCD: **`0110 0000 . 0110 0010 0101`**.',
+          },
+        ],
+      },
+      {
+        id: 'pyq19a-q2',
+        number: 'Q2',
+        title: 'Canonical POS, Algebraic Reduction & K-Map Simplification',
+        topic: 'Boolean Algebra & K-Maps',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '2(a)',
+            marks: 2,
+            question: 'Express $F(x,y,z) = \\sum m(1,2,3,5,7)$ in canonical POS form.',
+            answerMarkdown:
+              '- Complement minterms (`0, 4, 6`) give maxterms: $F = \\prod M(0, 4, 6)$.\n- **Canonical POS:** $(x+y+z)(x\'+y+z)(x\'+y\'+z)$.',
+          },
+          {
+            label: '2(b)',
+            marks: 2,
+            question: 'Simplify $F = xy\'z + x\'y + x\'z + yz$ algebraically.',
+            answerMarkdown:
+              '- Group $z$: $z(xy\' + x\' + y) + x\'y = z(x\' + y\' + y) + x\'y = z(1) + x\'y = \\mathbf{z + x\'y}$.',
+          },
+          {
+            label: '2(c)',
+            marks: 2,
+            question: 'Simplify $F(x,y,z) = \\sum m(1,2,3,4,6,7) + d(0,5)$ using a K-map.',
+            answerMarkdown:
+              '- Every cell `0..7` in the 3-variable K-map is either `1` or don’t-care `d` (`m0, m5` = `d`; `m1,2,3,4,6,7` = `1`).\n- Grouping all 8 cells into an octet yields **$F = 1$**.',
+          },
+        ],
+      },
+      {
+        id: 'pyq19a-q3',
+        number: 'Q3',
+        title: 'Combinational Circuit Analysis, K-Map Minimization & Redraw',
+        topic: 'Circuit Analysis',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '3(a)',
+            marks: 2,
+            question: 'Determine the number of inputs/outputs and Boolean expression for the given logic circuit ($A,B,C,D \\to Z$).',
+            answerMarkdown:
+              '- **4 inputs** $(A, B, C, D)$ and **1 output** $Z$.\n- Top path: $(AD\' \\oplus B)$; bottom path: $[C + (A \\oplus D)]\'$.\n- **Output:** $Z = (AD\' \\oplus B) + [C + (A \\oplus D)]\'$.',
+          },
+          {
+            label: '3(b)',
+            marks: 2,
+            question: 'Simplify $Z(A,B,C,D)$ from 3(a) using a K-map.',
+            answerMarkdown:
+              '- Minterms where $Z=1$: $\\sum m(0, 4, 5, 6, 7, 8, 9, 10, 13, 15)$.\n- **Minimized SOP:** $Z = A\'B + BD + AB\'D\' + A\'C\'D\' + AC\'D$.',
+          },
+          {
+            label: '3(c)',
+            marks: 2,
+            question: 'Draw the minimized gate logic circuit for $Z$.',
+            answerMarkdown:
+              '- Feed 5 AND gates ($A\'B,\\ BD,\\ AB\'D\',\\ A\'C\'D\',\\ AC\'D$) into a 5-input OR gate producing $Z$.',
+          },
+        ],
+      },
+      {
+        id: 'pyq19a-q4',
+        number: 'Q4',
+        title: '3-Bit +2 / −3 Combinational Circuit Design',
+        topic: 'Combinational Design',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '4(a)',
+            marks: 2,
+            question: 'Write the truth table for inputs $X,Y,Z$ producing $+2$ for `0–3` and $-3$ for `4–7`.',
+            answerMarkdown: [
+              '| $XYZ$ | Output $ABC$ | $XYZ$ | Output $ABC$ |',
+              '|---|---|---|---|',
+              '| `000` (0) | `010` (2) | `100` (4) | `001` (1) |',
+              '| `001` (1) | `011` (3) | `101` (5) | `010` (2) |',
+              '| `010` (2) | `100` (4) | `110` (6) | `011` (3) |',
+              '| `011` (3) | `101` (5) | `111` (7) | `100` (4) |',
+            ].join('\n'),
+          },
+          {
+            label: '4(b)',
+            marks: 2,
+            question: 'Derive minimized Boolean expressions for outputs $A, B, C$.',
+            answerMarkdown:
+              '- $A = \\sum m(2,3,7) = X\'Y + YZ = Y(X\'+Z)$.\n- $B = \\sum m(0,1,5,6) = X\'Y\' + Y\'Z + XYZ\'$.\n- $C = \\sum m(1,3,4,6) = X \\oplus Z$.',
+          },
+          {
+            label: '4(c)',
+            marks: 2,
+            question: 'Draw the logic circuit for $A, B, C$.',
+            answerMarkdown:
+              '- $A$: OR($X\', Z$) $\\to$ AND with $Y$; $B$: 3 AND terms ($X\'Y\', Y\'Z, XYZ\'$) $\\to$ 3-input OR; $C$: 2-input XOR($X, Z$).',
+          },
+        ],
+      },
+      {
+        id: 'pyq19a-q5',
+        number: 'Q5',
+        title: '4-Bit Binary to Gray Code Converter',
+        topic: 'Code Converters',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '5(a)',
+            marks: 2,
+            question: 'Identify the number of inputs/outputs and write the Binary-to-Gray truth table.',
+            answerMarkdown:
+              '- **4 inputs** $(B_3B_2B_1B_0)$ and **4 outputs** $(G_3G_2G_1G_0)$.\n- `0000->0000`, `0001->0001`, `0010->0011`, `0011->0010`, `0100->0110`, ..., `1111->1000` ($G_3=B_3$, $G_i = B_{i+1}\\oplus B_i$).',
+          },
+          {
+            label: '5(b)',
+            marks: 2,
+            question: 'Derive the simplified expressions for $G_3, G_2, G_1, G_0$.',
+            answerMarkdown:
+              '- $G_3 = B_3$, $\\ G_2 = B_3 \\oplus B_2$, $\\ G_1 = B_2 \\oplus B_1$, $\\ G_0 = B_1 \\oplus B_0$.',
+          },
+          {
+            label: '5(c)',
+            marks: 2,
+            question: 'Draw the 4-bit Binary-to-Gray logic diagram.',
+            answerMarkdown:
+              '- Connect $B_3$ directly to $G_3$, and use three 2-input XOR gates on adjacent pairs $(B_3,B_2) \\to G_2$, $(B_2,B_1) \\to G_1$, and $(B_1,B_0) \\to G_0$.',
+          },
+        ],
+      },
+      {
+        id: 'pyq19a-q6',
+        number: 'Q6',
+        title: '4-Input Priority Encoder (D₃ > D₂ > D₁ > D₀)',
+        topic: 'Encoders',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '6(a)',
+            marks: 2,
+            question: 'Write the truth table of a 4-input priority encoder with priority $D_3 > D_2 > D_1 > D_0$.',
+            answerMarkdown: [
+              '| $D_3D_2D_1D_0$ | $X$ | $Y$ | $V$ |',
+              '|---|---|---|---|',
+              '| `0000` | $\\times$ | $\\times$ | `0` |',
+              '| `0001` | `0` | `0` | `1` |',
+              '| `001x` | `0` | `1` | `1` |',
+              '| `01xx` | `1` | `0` | `1` |',
+              '| `1xxx` | `1` | `1` | `1` |',
+            ].join('\n'),
+          },
+          {
+            label: '6(b)',
+            marks: 2,
+            question: 'Derive the simplified expressions for $X, Y, V$ using K-maps.',
+            answerMarkdown:
+              '- $X = \\sum m(4..15) = \\mathbf{D_2 + D_3}$.\n- $Y = \\sum m(2,3,8..15) = \\mathbf{D_3 + D_1 D_2\'}$.\n- $V = \\mathbf{D_0 + D_1 + D_2 + D_3}$.',
+          },
+          {
+            label: '6(c)',
+            marks: 2,
+            question: 'Draw the composite logic diagram for the priority encoder.',
+            answerMarkdown:
+              '- OR gate $(D_2, D_3) \\to X$; NOT($D_2$) + AND with $D_1$, then OR with $D_3 \\to Y$; 4-input OR $(D_0..D_3) \\to V$.',
+          },
+        ],
+      },
+      {
+        id: 'pyq19a-q7',
+        number: 'Q7',
+        title: '2:4 Decoder, 5:32 Decoder Expansion & IC 74155 Full Adder',
+        topic: 'Decoders & MSI Design',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '7(a)',
+            marks: 2,
+            question: 'Explain a 2:4 decoder with its logic diagram.',
+            answerMarkdown:
+              '- Decodes 2-bit input $(A_1, A_0)$ into 4 mutually exclusive minterm lines: $D_0=A_1\'A_0\'$, $D_1=A_1\'A_0$, $D_2=A_1A_0\'$, $D_3=A_1A_0$ (2 NOT gates + 4 AND gates).',
+          },
+          {
+            label: '7(b)',
+            marks: 2,
+            question: 'Construct a 5:32 decoder using 3:8 decoders with enable and a 2:4 decoder.',
+            answerMarkdown:
+              '- Feed lower bits $(A_2, A_1, A_0)$ in parallel to four 3:8 decoders.\n- Feed upper bits $(A_4, A_3)$ into a 2:4 decoder whose 4 outputs drive the Enable (`EN`) pins of the four 3:8 decoders.',
+          },
+          {
+            label: '7(c)',
+            marks: 2,
+            question: 'Implement a Full Adder using IC 74155 and external NAND gates.',
+            answerMarkdown:
+              '- Configure dual 2:4 active-low IC 74155 as a 3:8 active-low decoder on $(A, B, C_{\\text{in}})$ (outputs $\\overline{m}_0\\dots\\overline{m}_7$).\n- Wire 4-input NAND gates: $S = (\\overline{m}_1\\,\\overline{m}_2\\,\\overline{m}_4\\,\\overline{m}_7)\'$, $C_{\\text{out}} = (\\overline{m}_3\\,\\overline{m}_5\\,\\overline{m}_6\\,\\overline{m}_7)\'$.',
+          },
+        ],
+      },
+      {
+        id: 'pyq19a-q8',
+        number: 'Q8',
+        title: '4:1 MUX Design & 4:1 / 8:1 MUX Function Implementation',
+        topic: 'Multiplexers',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '8(a)',
+            marks: 2,
+            question: 'Design a 4:1 Multiplexer using basic logic gates.',
+            answerMarkdown:
+              '- Equation: $Y = S_1\'S_0\'I_0 + S_1\'S_0I_1 + S_1S_0\'I_2 + S_1S_0I_3$.\n- Built with 2 NOT gates, four 3-input AND gates, and one 4-input OR gate.',
+          },
+          {
+            label: '8(b)',
+            marks: 2,
+            question: 'Implement $F(A,B,C) = \\sum m(1,2,3,7)$ using a 4:1 MUX ($S_1=A, S_0=B$).',
+            answerMarkdown:
+              '- Pair minterms by $(A,B)$: `00`$(0,1)\\to I_0=C$; `01`$(2,3)\\to I_1=1$; `10`$(4,5)\\to I_2=0$; `11`$(6,7)\\to I_3=C$.\n- **Connections:** $I_0=C,\\ I_1=1,\\ I_2=0,\\ I_3=C$.',
+          },
+          {
+            label: '8(c)',
+            marks: 2,
+            question: 'Analyze the 8:1 MUX circuit ($S_2..S_0 = A,B,C$; $I_0=I_1=I_3=1,\\ I_2=0,\\ I_4=I_6=I_7=D,\\ I_5=D\'$) and simplify $F(A,B,C,D)$.',
+            answerMarkdown:
+              '- Minterms: $\\sum m(0,1,2,3,6,7,9,10,13,15)$.\n- **Minimized SOP:** $F = A\'B\' + A\'C + B\'CD\' + AD(B + C\')$.',
+          },
+        ],
+      },
+      {
+        id: 'pyq19a-q9',
+        number: 'Q9',
+        title: 'JK Flip-Flop, Asynchronous Down Sequence & Shift Register Clocks',
+        topic: 'Flip-Flops & Registers',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '9(a)',
+            marks: 2,
+            question: 'Explain the working principle and NAND circuit diagram of a JK Flip-Flop.',
+            answerMarkdown:
+              '- Eliminates SR invalid state ($J=K=1$ toggles $Q \\to Q\'$) by feeding $Q$ and $Q\'$ back to the input 3-input NAND gates.\n- Modes: `00` Hold, `01` Reset (`0`), `10` Set (`1`), `11` Toggle.',
+          },
+          {
+            label: '9(b)',
+            marks: 2,
+            question: 'Design a 2-bit asynchronous down counter (`3, 2, 1, 0`) using negative-edge JK Flip-Flops.',
+            answerMarkdown:
+              '- Tie $J_0=K_0=J_1=K_1=1$ (toggle mode) and feed external clock to $\\text{CLK}_0$ (falling edge).\n- Connect **$Q_0\'$** to $\\text{CLK}_1$: whenever $Q_0$ rises ($0\\to 1$), $Q_0\'$ falls ($1\\to 0$) and toggles $Q_1$, producing **`11 -> 10 -> 01 -> 00 -> 11`**.',
+          },
+          {
+            label: '9(c)',
+            marks: 2,
+            question: 'How many clock pulses are required to enter `1101` into 4-bit SIPO and PIPO registers?',
+            answerMarkdown:
+              '- **SIPO:** **4 clock pulses** (one bit shifted in per pulse; all 4 bits are then simultaneously available in parallel).\n- **PIPO:** **1 clock pulse** (all 4 bits load simultaneously on one edge).',
+          },
+        ],
+      },
+      {
+        id: 'pyq19a-q10',
+        number: 'Q10',
+        title: '3-Bit Synchronous Up Counter (T Flip-Flops)',
+        topic: 'Synchronous Counters',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '10(a)',
+            marks: 2,
+            question: 'Write the state table for a 3-bit synchronous up counter using T Flip-Flops.',
+            answerMarkdown:
+              '- Counts `000 -> 001 -> 010 -> 011 -> 100 -> 101 -> 110 -> 111 -> 000`.\n- Excitation $T_i = Q_i \\oplus Q_i^+$: $T_0=1$ on every row, $T_1=1$ when $Q_0=1$, $T_2=1$ when $Q_1Q_0=11$.',
+          },
+          {
+            label: '10(b)',
+            marks: 2,
+            question: 'Derive the minimized T Flip-Flop input equations.',
+            answerMarkdown:
+              '- $T_0 = 1$, $\\ T_1 = Q_0$, $\\ T_2 = Q_1 Q_0$.',
+          },
+          {
+            label: '10(c)',
+            marks: 2,
+            question: 'Draw the logic diagram for the 3-bit synchronous up counter.',
+            answerMarkdown:
+              '- Connect a common `CLK` to all three T-FFs; tie $T_0=1$, wire $Q_0 \\to T_1$, and feed $(Q_1, Q_0)$ through a 2-input AND gate into $T_2$.',
           },
         ],
       },
@@ -1517,28 +2571,305 @@ const dldPyq24to18Sections: ExamSection[] = [
   {
     id: 'pyq-nov18',
     label: 'Nov 2018 (CSE1011)',
-    subtitle: 'Pages 16–17 · Parity/All-1s POS, 3:8 via 2:4 & Mod-6 Down Counter',
+    subtitle: 'Pages 16–17 · 60 Marks End-Semester Paper',
     questions: [
       {
-        id: 'pyq18n-all',
-        number: 'Q1–Q10',
-        title: 'November 2018 Complete Solutions Summary',
-        topic: 'All Units (1–5)',
-        totalMarks: 60,
+        id: 'pyq18n-q1',
+        number: 'Q1',
+        title: 'Base Conversions, Excess-3 Validation & BCD Addition',
+        topic: 'Number Systems & BCD',
+        totalMarks: 6,
         parts: [
           {
-            label: 'Q1–Q4',
-            marks: 24,
-            question: 'Binary conversions, 1’s comp $(+35)+(-22)$, NOR of $\\sum m(0,1,2,3,4,7)$, even-1s/all-1s detector.',
+            label: '1(a)',
+            marks: 2,
+            question: 'Convert $(10110110)_2$ and $(111010)_2$ into octal and hexadecimal.',
             answerMarkdown:
-              '- $(+35)+(-22) = 0100011_2 + 1101001_2 = 1\\ 0001100_2 + 1 = 0001101_2 = +13_{10}$.\n- Minimal NOR of $\\sum m(0,1,2,3,4,7) = \\prod M(5,6) = (x\'+y+z\')(x\'+y\'+z)$.\n- 3-input even number of 1s (including $000$) or all 1s: $\\sum m(0,3,5,6,7) = \\prod M(1,2,4)$.',
+              '- $(10110110)_2 = (266)_8 = (\\text{B}6)_{16}$.\n- $(111010)_2 = (72)_8 = (3\\text{A})_{16}$.',
           },
           {
-            label: 'Q5–Q10',
-            marks: 36,
-            question: '3-in XOR via 2:1 MUXes, Mod-6 sync down counter, PAL vs PROM, and 2-bit T-FF circuit.',
+            label: '1(b)',
+            marks: 2,
+            question: 'Examine `1011 1001 0111` as 8421 BCD and as Excess-3 decimal digits.',
             answerMarkdown:
-              '- **3-in XOR via 2:1 MUXes:** First MUX computes $A \\oplus B$ (select $A$, inputs $B, B\'$); second MUX selects on $C$ between $(A\\oplus B)$ and $(A\\oplus B)\'$.\n- **Mod-6 Sync Down Counter (`5 -> 4 -> 3 -> 2 -> 1 -> 0 -> 5`):** 3 T flip-flops using don’t-cares for states `6,7`.',
+              '- **In 8421 BCD:** **Invalid** (`1011 = 11 > 9` is illegal in BCD; lower two digits are `9` and `7`).\n- **In Excess-3:** Subtract `0011` (`3`) from each nibble (`11-3=8, 9-3=6, 7-3=4`) $\\implies \\mathbf{864_{10}}$.',
+          },
+          {
+            label: '1(c)',
+            marks: 2,
+            question: 'Perform BCD addition of `18 + 24`.',
+            answerMarkdown:
+              '- `0001 1000` (`18`) + `0010 0100` (`24`) $= 0011\\ 1100$.\n- Lower nibble `1100 > 9` (invalid BCD) $\\to$ add `0110` (`6`): `0011 1100 + 0000 0110 = 0100 0010` $\\implies \\mathbf{42_{\\text{BCD}}}$.',
+          },
+        ],
+      },
+      {
+        id: 'pyq18n-q2',
+        number: 'Q2',
+        title: 'Gray Code, 1’s Complement Arithmetic & NAND-Only OR Gate',
+        topic: 'Codes & Logic Gates',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '2(a)',
+            marks: 2,
+            question: 'Convert binary `(i) 0111` and `(ii) 0011` to Gray code.',
+            answerMarkdown:
+              '- `(i) 0111` $\\to G_3=0,\\ G_2=0\\oplus 1=1,\\ G_1=1\\oplus 1=0,\\ G_0=1\\oplus 1=0 \\implies \\mathbf{0100}$.\n- `(ii) 0011` $\\to G_3=0,\\ G_2=0\\oplus 0=0,\\ G_1=0\\oplus 1=1,\\ G_0=1\\oplus 1=0 \\implies \\mathbf{0010}$.',
+          },
+          {
+            label: '2(b)',
+            marks: 2,
+            question: 'Compute `(+35) + (−22)` in 7-bit 1’s complement.',
+            answerMarkdown:
+              '- `+35 = 0100011`, `-22 = (0010110)\' = 1101001`.\n- Sum: `0100011 + 1101001 = 1 0001100` $\\to$ add end-around carry `1` $\\implies \\mathbf{0001101_2 (+13_{10})}$.',
+          },
+          {
+            label: '2(c)',
+            marks: 2,
+            question: 'Implement a 2-input OR gate using NAND gates only.',
+            answerMarkdown:
+              '- By De Morgan’s theorem, $A + B = (A\' \\cdot B\')\'$.\n- Invert $A$ and $B$ with two 1-input (tied-input) NAND gates, then feed $A\'$ and $B\'$ into a third NAND gate (**3 NAND gates total**).',
+          },
+        ],
+      },
+      {
+        id: 'pyq18n-q3',
+        number: 'Q3',
+        title: 'Algebraic Reduction, NOR-Only Realization & Don’t-Care K-Map',
+        topic: 'Gate Minimization',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '3(a)',
+            marks: 2,
+            question: 'Simplify $F = x_1x_2\' + x_2\'x_3\' + x_1x_3 + x_2\'x_3$ algebraically.',
+            answerMarkdown:
+              '- Group $x_2\'x_3\' + x_2\'x_3 = x_2\'(x_3\' + x_3) = x_2\'$.\n- Absorb $x_1x_2\'$ into $x_2\'$: **$F = x_2\' + x_1x_3$**.',
+          },
+          {
+            label: '3(b)',
+            marks: 2,
+            question: 'Implement $F(x_1, x_2, x_3) = \\sum(1, 2, 3, 4, 7)$ using NOR gates only.',
+            answerMarkdown:
+              '- POS form: $\\prod M(0, 5, 6) = (x_1+x_2+x_3)(x_1\'+x_2+x_3\')(x_1\'+x_2\'+x_3)$.\n- **2-level NOR:** $F = \\big[(x_1+x_2+x_3)\' + (x_1\'+x_2+x_3\')\' + (x_1\'+x_2\'+x_3)\'\\big]\'$.',
+          },
+          {
+            label: '3(c)',
+            marks: 2,
+            question: 'Simplify $F(A,B,C) = \\sum m(0,5,7) + d(1,4)$ using a K-map.',
+            answerMarkdown:
+              '- Quad $\\{0,1,4,5\\} \\to B\'$; pair $\\{5,7\\} \\to AC$.\n- **Minimized SOP:** **$F = B\' + AC$**.',
+          },
+        ],
+      },
+      {
+        id: 'pyq18n-q4',
+        number: 'Q4',
+        title: 'Combinational Design (Even-Ones or All-Ones) in POS & NOR',
+        topic: 'Combinational Design',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '4(a)',
+            marks: 2,
+            question: 'Write the truth table for 3 inputs $(A,B,C)$ outputting `1` for an even number of `1`s or all `1`s.',
+            answerMarkdown:
+              '- Output $F = 1$ for `000(0)`, `011(3)`, `101(5)`, `110(6)` (even number of `1`s) and `111(7)` (all `1`s).\n- Output $F = 0$ only for `001(1)`, `010(2)`, `100(4)`.',
+          },
+          {
+            label: '4(b)',
+            marks: 2,
+            question: 'Obtain the minimized POS expression for $F(A,B,C)$.',
+            answerMarkdown:
+              '- $F = \\prod M(1, 2, 4) = (A+B+C\')(A+B\'+C)(A\'+B+C)$ (isolated maxterms cannot be combined further).',
+          },
+          {
+            label: '4(c)',
+            marks: 2,
+            question: 'Implement the POS expression from 4(b) using NOR gates only.',
+            answerMarkdown:
+              '- Complement twice: $F = \\big[(A+B+C\')\' + (A+B\'+C)\' + (A\'+B+C)\'\\big]\'$ (three 3-input NOR gates feeding one 3-input NOR gate, plus inverters for $A\',B\',C\'$).',
+          },
+        ],
+      },
+      {
+        id: 'pyq18n-q5',
+        number: 'Q5',
+        title: 'Decoder vs. Encoder, 3:8 Expansion & Priority Encoder',
+        topic: 'Decoders & Encoders',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '5(a)',
+            marks: 2,
+            question: 'Differentiate between a Decoder and an Encoder.',
+            answerMarkdown:
+              '- **Decoder ($n \\to 2^n$):** Takes an $n$-bit binary code and activates 1 of up to $2^n$ output lines.\n- **Encoder ($2^n \\to n$):** Takes $2^n$ active-input lines (one active at a time) and outputs its $n$-bit binary index.',
+          },
+          {
+            label: '5(b)',
+            marks: 2,
+            question: 'Construct a 3:8 decoder using two 2:4 decoders with enable.',
+            answerMarkdown:
+              '- Feed $(A_1, A_0)$ to both 2:4 decoders in parallel.\n- Connect $A_2\'$ to `EN` of the lower decoder ($D_0\\dots D_3$) and $A_2$ to `EN` of the upper decoder ($D_4\\dots D_7$).',
+          },
+          {
+            label: '5(c)',
+            marks: 2,
+            question: 'Explain the working of a Priority Encoder.',
+            answerMarkdown:
+              '- Resolves simultaneous active inputs by assigning a fixed priority order (e.g., $D_3 > D_2 > D_1 > D_0$), outputting the binary code of the highest-priority `1` along with a Valid bit $V = \\sum D_i$.',
+          },
+        ],
+      },
+      {
+        id: 'pyq18n-q6',
+        number: 'Q6',
+        title: '4:1 MUX, 8:1 MUX Implementation & 3-Input XOR via 2:1 MUXes',
+        topic: 'Multiplexers',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '6(a)',
+            marks: 2,
+            question: 'Define a Multiplexer and draw the logic symbol and circuit of a 4:1 MUX.',
+            answerMarkdown:
+              '- A **Multiplexer (MUX)** is a $2^n \\to 1$ data selector routing one of $2^n$ inputs to a single output $Y$ via $n$ select lines.\n- **4:1 MUX:** $Y = S_1\'S_0\'I_0 + S_1\'S_0I_1 + S_1S_0\'I_2 + S_1S_0I_3$ (2 NOTs, four 3-input ANDs, one 4-input OR).',
+          },
+          {
+            label: '6(b)',
+            marks: 2,
+            question: 'Implement $F(A,B,C) = \\sum m(0,1,3,4,7)$ using an 8:1 MUX.',
+            answerMarkdown:
+              '- Tie select lines $(S_2, S_1, S_0) = (A, B, C)$.\n- Connect $I_0 = I_1 = I_3 = I_4 = I_7 = 1$ (logic HIGH) and $I_2 = I_5 = I_6 = 0$ (logic LOW).',
+          },
+          {
+            label: '6(c)',
+            marks: 2,
+            question: 'Implement a 3-input XOR gate ($A \\oplus B \\oplus C$) using 2:1 MUXes.',
+            answerMarkdown:
+              '- **MUX 1 ($S=B$):** $I_0=C,\\ I_1=C\'$ gives $M_1 = B \\oplus C$.\n- **MUX 2 ($S=B$):** $I_0=C\',\\ I_1=C$ gives $M_2 = (B \\oplus C)\'$ (or invert $M_1$).\n- **MUX 3 ($S=A$):** $I_0=M_1,\\ I_1=M_2$ outputs $A \\oplus B \\oplus C$.',
+          },
+        ],
+      },
+      {
+        id: 'pyq18n-q7',
+        number: 'Q7',
+        title: 'Flip-Flop vs. Master-Slave, Sequential Tables & NAND SR-FF',
+        topic: 'Latches & Flip-Flops',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '7(a)',
+            marks: 2,
+            question: 'Distinguish between a Flip-Flop and a Master-Slave Flip-Flop.',
+            answerMarkdown:
+              '- A **level-triggered flip-flop** responds throughout an active clock level (causing race-around when $J=K=1$).\n- A **Master-Slave FF** cascades two latches on complementary clocks ($\\text{CLK}$ and $\\overline{\\text{CLK}}$), isolating input from output to eliminate race-around.',
+          },
+          {
+            label: '7(b)',
+            marks: 2,
+            question: 'Define Excitation table, State table, and Characteristic table.',
+            answerMarkdown:
+              '- **Characteristic table:** Next state $Q(t+1)$ from present inputs and $Q(t)$.\n- **Excitation table:** Required FF inputs to achieve a transition $Q(t) \\to Q(t+1)$.\n- **State table:** Full tabular mapping of `(Present State, External Inputs)` to `(Next State, Outputs)`.',
+          },
+          {
+            label: '7(c)',
+            marks: 2,
+            question: 'Draw the NAND SR Flip-Flop diagram and give its characteristic table.',
+            answerMarkdown:
+              '- Two input NAND gates ($S,\\text{CLK}$ and $R,\\text{CLK}$) feed a cross-coupled active-low NAND latch.\n- **Active-high $S,R$ behavior:** `00` Hold, `01` Reset (`0`), `10` Set (`1`), `11` Indeterminate/Invalid.',
+          },
+        ],
+      },
+      {
+        id: 'pyq18n-q8',
+        number: 'Q8',
+        title: 'Shift Register vs. Counter, 3-Bit SISO & Clock Pulse Count',
+        topic: 'Shift Registers',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '8(a)',
+            marks: 2,
+            question: 'Differentiate between a Shift Register and a Counter.',
+            answerMarkdown:
+              '- **Shift Register:** Transfers data bits serially/parallelly between adjacent FFs on each clock (data storage/movement).\n- **Counter:** Sequences through a prescribed binary state cycle (timing/frequency division/event counting).',
+          },
+          {
+            label: '8(b)',
+            marks: 2,
+            question: 'Explain the working of a 3-bit SISO shift register.',
+            answerMarkdown:
+              '- Three D-FFs cascaded $D_{\\text{in}} \\to D_2,\\ Q_2 \\to D_1,\\ Q_1 \\to D_0 \\to D_{\\text{out}}$ sharing a common `CLK`.\n- Shifts 1 bit right per clock pulse: takes 3 clocks to load 3 bits and 5 clocks total to shift the last bit out.',
+          },
+          {
+            label: '8(c)',
+            marks: 2,
+            question: 'How many clock pulses are required to enter `10111101` into an 8-bit SISO register?',
+            answerMarkdown:
+              '- **8 clock pulses** to serially load all 8 bits into the register (**15 clock pulses** total to shift all 8 bits completely out of the serial output).',
+          },
+        ],
+      },
+      {
+        id: 'pyq18n-q9',
+        number: 'Q9',
+        title: 'Sequential Types, 3-Bit Async Up Counter & Mod-6 Sync Down Counter',
+        topic: 'Counters',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '9(a)',
+            marks: 2,
+            question: 'Define sequential circuits and state their two types.',
+            answerMarkdown:
+              '- A circuit whose outputs depend on current inputs and stored past states (feedback memory).\n- **Types:** **Synchronous** (common global clock) and **Asynchronous** (ripple/event-driven transitions without a common clock).',
+          },
+          {
+            label: '9(b)',
+            marks: 2,
+            question: 'Design a 3-bit asynchronous up counter using T Flip-Flops.',
+            answerMarkdown:
+              '- Cascade 3 negative-edge T-FFs with $T_0 = T_1 = T_2 = 1$.\n- Apply external `CLK` to FF0, connect $Q_0 \\to \\text{CLK}_1$ and $Q_1 \\to \\text{CLK}_2$ to count `000 -> 001 -> ... -> 111 -> 000`.',
+          },
+          {
+            label: '9(c)',
+            marks: 2,
+            question: 'Draw the state diagram and state table for a Mod-6 synchronous down counter.',
+            answerMarkdown:
+              '- **State diagram:** $101(5) \\to 100(4) \\to 011(3) \\to 010(2) \\to 001(1) \\to 000(0) \\to 101(5)$ (`110, 111` unused don’t-cares).\n- **State table:** Lists present state $(Q_2Q_1Q_0) \\to$ next state $(Q_2^+Q_1^+Q_0^+)$ with T-FF excitations $T_0=1,\\ T_1=Q_0\'(Q_2+Q_1),\\ T_2=Q_1\'Q_0\'$.',
+          },
+        ],
+      },
+      {
+        id: 'pyq18n-q10',
+        number: 'Q10',
+        title: 'Micro-Operations, PAL vs. PROM & 2-Bit Counter Circuit Trace',
+        topic: 'RTL, PLDs & Counter Trace',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '10(a)',
+            marks: 2,
+            question: 'Classify the four categories of micro-operations.',
+            answerMarkdown:
+              '- **1. Register Transfer:** Move binary data between registers ($R_2 \\leftarrow R_1$).\n- **2. Arithmetic:** Add, subtract, increment, decrement ($R_3 \\leftarrow R_1 + R_2$).\n- **3. Logic:** Bitwise AND, OR, XOR, complement.\n- **4. Shift:** Logical, arithmetic, or circular left/right shifts.',
+          },
+          {
+            label: '10(b)',
+            marks: 2,
+            question: 'Compare PAL and PROM.',
+            answerMarkdown:
+              '- **PROM:** **Fixed AND array** (full $n:2^n$ decoder) + **Programmable OR array** (best for full truth-table/lookup storage).\n- **PAL:** **Programmable AND array** + **Fixed OR array** (faster and simpler for minimized SOP logic).',
+          },
+          {
+            label: '10(c)',
+            marks: 2,
+            question: 'Determine the counting sequence of the 2-bit positive-edge T-FF circuit initialized to `00` ($T_0=1,\\ T_1=Q_0$).',
+            answerMarkdown:
+              '- Common `CLK` drives both positive-edge T-FFs with $T_0 = 1$ (always toggles) and $T_1 = Q_0$ (toggles when $Q_0=1$).\n- **Sequence (`Q₁Q₀`):** **`00 -> 01 -> 10 -> 11 -> 00`** (2-bit synchronous UP counter).',
           },
         ],
       },
@@ -1550,81 +2881,305 @@ const dld2018Questions: ExamSection[] = [
   {
     id: 'dld18-summer',
     label: 'Summer Quarter June 2018 (CSE1011)',
-    subtitle: 'Pages 1–12 & 21–26 · 60 Marks End-Semester Paper',
+    subtitle: 'Pages 1–3 · 60 Marks End-Semester Paper',
     questions: [
       {
         id: 'dld18s-q1',
-        number: 'Q1–Q2',
-        title: 'Base Conversions, 1’s/10’s Complement, Gray/2421 & Boolean Reduction',
-        topic: 'Number Systems & Boolean Algebra',
-        totalMarks: 12,
+        number: 'Q1',
+        title: 'Binary-to-Decimal, 1’s Complement Subtraction & Oct/Hex Conversions',
+        topic: 'Number Systems',
+        totalMarks: 6,
         parts: [
           {
-            label: '1(a)–1(c)',
-            marks: 6,
-            question: 'Convert $(110101)_2$ to decimal; compute $(101)_2 - (1110)_2$ via 1’s comp; convert $(101110)_2$ to oct & hex.',
+            label: '1(a)',
+            marks: 2,
+            question: 'Translate the binary number $(110101)_2$ to its equivalent decimal number.',
             answerMarkdown:
-              '- $(110101)_2 = 32+16+4+1 = (53)_{10}$.\n- $0101_2 - 1110_2 = 0101_2 + 0001_2 = 0110_2 \\implies -(1001)_2 = -9_{10}$.\n- $(101110)_2 = (56)_8 = (2\\text{E})_{16}$.',
+              '- $(110101)_2 = 1\\cdot 2^5 + 1\\cdot 2^4 + 0\\cdot 2^3 + 1\\cdot 2^2 + 0\\cdot 2^1 + 1\\cdot 2^0 = 32 + 16 + 4 + 1 = \\mathbf{(53)_{10}}$.',
           },
           {
-            label: '2(a)–2(c)',
-            marks: 6,
-            question: 'Compute $(26)_{10} - (538)_{10}$ via 10’s comp; Gray & 2421 of $(1001)_2$; simplify $F = a\' + ab\'c + bc$.',
+            label: '1(b)',
+            marks: 2,
+            question: 'Using 1’s complement method subtract $(101)_2 - (1110)_2$.',
             answerMarkdown:
-              '- $026 + (1000 - 538) = 026 + 462 = 488$ (no carry $\\implies -(1000-488) = (-512)_{10}$).\n- $(1001)_2$: Gray $= 1101$, Decimal $=9 \\implies 2421 = 1111$.\n- $F = (a\' + ab\'c) + bc = a\' + b\'c + bc = a\' + c$.',
+              '- Pad to 4 bits: `0101 - 1110` $= 0101 + (1110)\'_{1\\text{\'s}} = 0101 + 0001 = 0110_2$.\n- No end-around carry $\\implies$ negative result (1’s comp of `0110`): **$-(1001)_2 = -9_{10}$**.',
+          },
+          {
+            label: '1(c)',
+            marks: 2,
+            question: 'Obtain the hexadecimal and octal numbers for $(101110)_2$.',
+            answerMarkdown:
+              '- **Octal (3-bit groups `101 110`):** $(56)_8$.\n- **Hexadecimal (4-bit groups `0010 1110`):** $(2\\text{E})_{16}$.',
           },
         ],
       },
       {
-        id: 'dld18s-q3to4',
-        number: 'Q3–Q4',
-        title: 'Algebraic Simplification, K-Map, NAND Network & Circuit Trace',
+        id: 'dld18s-q2',
+        number: 'Q2',
+        title: '10’s Complement Subtraction, Gray/2421 Codes & Boolean Reduction',
+        topic: 'Codes & Boolean Algebra',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '2(a)',
+            marks: 2,
+            question: 'Using 10’s complement method subtract $(26)_{10} - (538)_{10}$.',
+            answerMarkdown:
+              '- 3-digit 10’s comp of `538` is `1000 - 538 = 462`.\n- `026 + 462 = 488` (no carry $\\implies$ negative 10’s comp of `488`): **$-(1000 - 488) = (-512)_{10}$**.',
+          },
+          {
+            label: '2(b)',
+            marks: 2,
+            question: 'Obtain the Gray code and 2421 code for $(1001)_2$.',
+            answerMarkdown:
+              '- **Gray code of `1001`:** $G_3=1,\\ G_2=1\\oplus 0=1,\\ G_1=0\\oplus 0=0,\\ G_0=0\\oplus 1=1 \\implies \\mathbf{1101}$.\n- **2421 code:** $(1001)_2 = 9_{10} \\implies \\mathbf{1111}$ ($2+4+2+1=9$).',
+          },
+          {
+            label: '2(c)',
+            marks: 2,
+            question: 'Simplify $F = a\' + ab\'c + bc$ using Boolean algebra.',
+            answerMarkdown:
+              '- Apply absorption ($a\' + ab\'c = a\' + b\'c$): $F = a\' + b\'c + bc = a\' + c(b\' + b) = \\mathbf{a\' + c}$.',
+          },
+        ],
+      },
+      {
+        id: 'dld18s-q3',
+        number: 'Q3',
+        title: 'Algebraic Minimization, K-Map with Don’t-Cares & NAND Realization',
         topic: 'Gate Minimization',
-        totalMarks: 12,
+        totalMarks: 6,
         parts: [
           {
-            label: '3(a)–3(c)',
-            marks: 6,
-            question: 'Simplify $x\'yz + xy\'z\' + xyz + xyz\'$; K-map $\\sum m(0,1,4,6)+d(2,3)$; NAND for $\\sum m(0,1,2,6)$.',
+            label: '3(a)',
+            marks: 2,
+            question: 'Simplify $F = x\'yz + xy\'z\' + xyz + xyz\'$ using Boolean algebra.',
             answerMarkdown:
-              '- $3(a) = yz + xy\'z\' + xyz\' = yz + xz\'$.\n- $3(b) = a\' + c\'$ (quad $\\{0,1,2,3\\} + \\{0,2,4,6\\}$ covers $0,1,4,6$! Wait: $0,1,2,3$ is $a\'$ and $0,2,4,6$ is $c\'$, so $a\'+c\'$!).\n- $3(c): \\sum m(0,1,2,6) = a\'b\' + b c\' = ((a\'b\')\' \\cdot (bc\')\')\'$ using 2-input NANDs.',
+              '- Pair $(x\'yz + xyz) = yz$ and $(xy\'z\' + xyz\') = xz\' \\implies \\mathbf{F = yz + xz\'}$.',
           },
           {
-            label: '4(a)–4(c)',
-            marks: 6,
-            question: 'Analyze 3-NAND cascade circuit with inputs $C,D,B\',A$ outputting $F$.',
+            label: '3(b)',
+            marks: 2,
+            question: 'Solve $F(a,b,c) = \\sum m(0,1,4,6) + d(2,3)$ using a K-map.',
             answerMarkdown:
-              '- Gate 1: $(CD)\'$. Gate 3: $((CD)\' \\cdot B\')\' = CD + B$. Gate 4: $((CD + B) \\cdot A)\' = A\' + B\'(C\' + D\')$.\n- Simplified: **$F = A\' + B\'C\' + B\'D\'$** (4 inputs $A,B,C,D$, 1 output $F$).',
+              '- Quads: $\\{0,1,2,3\\} \\to a\'$ and $\\{0,2,4,6\\} \\to c\'$ cover all required minterms (`0, 1, 4, 6`).\n- **Minimized SOP:** **$F = a\' + c\'$**.',
+          },
+          {
+            label: '3(c)',
+            marks: 2,
+            question: 'Construct $F(a,b,c) = \\sum m(0,1,2,6)$ using NAND gates only.',
+            answerMarkdown:
+              '- K-map pairs $\\{0,1\\} \\to a\'b\'$ and $\\{2,6\\} \\to bc\'$, giving $F = a\'b\' + bc\'$.\n- **2-level NAND:** $F = \\big[(a\'b\')\' \\cdot (bc\')\']\'$ (using tied-input NAND inverters for $a\', b\', c\'$).',
           },
         ],
       },
       {
-        id: 'dld18s-q5to10',
-        number: 'Q5–Q10',
-        title: 'Even Parity, Non-BCD Detector, 3:8 Decoder, 8:1 MUX XOR & MOD-6 Down Counter',
-        topic: 'Combinational & Sequential Systems',
-        totalMarks: 36,
+        id: 'dld18s-q4',
+        number: 'Q4',
+        title: '3-NAND Cascade Circuit Analysis, K-Map & Logic Redraw',
+        topic: 'Circuit Analysis',
+        totalMarks: 6,
         parts: [
           {
-            label: 'Q5–Q6',
-            marks: 12,
-            question: '3-bit Even Parity Generator and 4-bit Non-BCD Detector ($10..15 \\to 1$).',
+            label: '4(a)',
+            marks: 2,
+            question: 'Identify inputs/outputs and obtain the Boolean function of the 3-NAND cascade circuit ($C,D,B\',A \\to F$).',
             answerMarkdown:
-              '- **Even Parity:** $P = A \\oplus B \\oplus C$.\n- **Non-BCD Detector ($\\sum m(10..15)$):** $F = AB + AC = A(B + C)$ (one 2-input OR + one 2-input AND!).',
+              '- **4 inputs** $(A, B, C, D)$ and **1 output** $F$.\n- Gate 1: $(CD)\'$; Gate 3: $((CD)\' \\cdot B\')\' = CD + B$; Gate 4: $F = ((CD + B) \\cdot A)\' = \\mathbf{A\' + B\'(CD)\'}$.',
           },
           {
-            label: 'Q7–Q8',
-            marks: 12,
-            question: '3:8 via 2:4 decoders, Half Adder with decoder, 2-bit XOR via 4:1 MUX, and MUX for $\\sum m(0,1,2,6,8,9,11,13,14,15)$.',
+            label: '4(b)',
+            marks: 2,
+            question: 'Represent $F$ from 4(a) on a K-map and determine its simplified SOP expression.',
             answerMarkdown:
-              '- **2-bit XOR via 4:1 MUX ($S_1=A, S_0=B$):** $I_0=0, I_1=1, I_2=1, I_3=0$.\n- **8:1 MUX ($S_2=A,S_1=B,S_0=C$):** $I_0=1, I_1=D\', I_2=0, I_3=D\', I_4=1, I_5=D, I_6=D\', I_7=1$.',
+              '- Expand via De Morgan’s law: $F = A\' + B\'(C\' + D\') = \\mathbf{A\' + B\'C\' + B\'D\'}$ (octet $\\sum m(0..7)\\to A\'$, pairs $\\{8,9\\}\\to B\'C\'$ and $\\{8,10\\}\\to B\'D\'$, i.e. $\\sum m(0..10)$).',
           },
           {
-            label: 'Q9–Q10',
-            marks: 12,
-            question: 'Gated D-latch, 2-bit D-FF down counter, SISO/PIPO pulses for `1001`, and Sync MOD-6 Down Counter (T-FF).',
+            label: '4(c)',
+            marks: 2,
+            question: 'Design a logic circuit to implement the simplified function from 4(b).',
             answerMarkdown:
-              '- **4-bit SISO/PIPO (`1001`):** SISO requires $4$ clock pulses to load + $3$ to shift out ($7$ total, or $4$ to store completely); PIPO requires $1$ clock pulse.\n- **Sync MOD-6 Down Counter (`5->4->3->2->1->0->5` with T-FF):**\n  - $T_0 = 1$, $T_1 = Q_0\'(Q_2 + Q_1)$, $T_2 = Q_1\' Q_0\'$ (using don’t-cares `6,7`).',
+              '- Feed $A\'$, AND($B\', C\'$), and AND($B\', D\'$) into a 3-input OR gate to output $F = A\' + B\'C\' + B\'D\'$.',
+          },
+        ],
+      },
+      {
+        id: 'dld18s-q5',
+        number: 'Q5',
+        title: '3-Bit Even Parity Generator Design',
+        topic: 'Combinational Design',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '5(a)',
+            marks: 2,
+            question: 'Draw the truth table for a 3-bit even parity generator.',
+            answerMarkdown:
+              '- Parity bit $P = 1$ when $(A,B,C)$ has an odd number of `1`s (`001, 010, 100, 111`) so total `1`s in $(A,B,C,P)$ is even; $P = 0$ for `000, 011, 101, 110`.',
+          },
+          {
+            label: '5(b)',
+            marks: 2,
+            question: 'Obtain the simplified Boolean expression for the even parity bit $P$.',
+            answerMarkdown:
+              '- $P = \\sum m(1,2,4,7) = A\'B\'C + A\'BC\' + AB\'C\' + ABC = \\mathbf{A \\oplus B \\oplus C}$.',
+          },
+          {
+            label: '5(c)',
+            marks: 2,
+            question: 'Sketch the 3-bit even parity generator using minimum logic gates.',
+            answerMarkdown:
+              '- Cascade two 2-input XOR gates: $(A \\oplus B)$ fed with $C$ into a second XOR gate outputting $P = A \\oplus B \\oplus C$.',
+          },
+        ],
+      },
+      {
+        id: 'dld18s-q6',
+        number: 'Q6',
+        title: '4-Bit Non-BCD Detector Circuit',
+        topic: 'Combinational Design',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '6(a)',
+            marks: 2,
+            question: 'Draw the truth table for a 4-bit circuit outputting `1` iff the input is not a BCD digit.',
+            answerMarkdown:
+              '- For 4-bit input $(A,B,C,D)$: outputs $F = 0$ for valid BCD digits `0000–1001` (`0–9`), and $F = 1$ for invalid codes `1010–1111` (`10–15`).',
+          },
+          {
+            label: '6(b)',
+            marks: 2,
+            question: 'Obtain the simplified Boolean expression for the Non-BCD detector.',
+            answerMarkdown:
+              '- K-map quads on $\\sum m(10,11,12,13,14,15)$: $\\{12,13,14,15\\} \\to AB$ and $\\{10,11,14,15\\} \\to AC$.\n- **Minimized:** $F = AB + AC = \\mathbf{A(B + C)}$.',
+          },
+          {
+            label: '6(c)',
+            marks: 2,
+            question: 'Sketch the Non-BCD detector using minimum logic gates.',
+            answerMarkdown:
+              '- Feed $(B, C)$ into one 2-input OR gate, then AND its output with $A$ (**1 OR gate + 1 AND gate**; input $D$ is unused).',
+          },
+        ],
+      },
+      {
+        id: 'dld18s-q7',
+        number: 'Q7',
+        title: 'Priority Encoder, 3:8 Decoder via 2:4 Decoders & Half Adder',
+        topic: 'Encoders & Decoders',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '7(a)',
+            marks: 2,
+            question: 'What is a priority encoder?',
+            answerMarkdown:
+              '- A $2^n \\to n$ encoder that assigns a strict priority order to its inputs so that when multiple inputs are `1`, it outputs the binary code of the highest-priority active input plus a Valid indicator $V$.',
+          },
+          {
+            label: '7(b)',
+            marks: 2,
+            question: 'Construct a 3-to-8 line decoder using 2-to-4 line decoders only.',
+            answerMarkdown:
+              '- Connect $(A_1, A_0)$ in parallel to two 2:4 decoders with Enable.\n- Connect $A_2\'$ (or inverted $A_2$) to `EN` of the lower decoder ($D_0..D_3$) and $A_2$ to `EN` of the upper decoder ($D_4..D_7$).',
+          },
+          {
+            label: '7(c)',
+            marks: 2,
+            question: 'Design a Half Adder circuit with a decoder and one OR gate.',
+            answerMarkdown:
+              '- Feed $(A, B)$ into a 2:4 decoder producing minterms $m_0..m_3$.\n- **Sum:** $S = m_1 + m_2$ (1 two-input OR gate); **Carry:** $C = m_3$ (taken directly from $m_3$).',
+          },
+        ],
+      },
+      {
+        id: 'dld18s-q8',
+        number: 'Q8',
+        title: 'Multiplexer, 2-Bit XOR via 4:1 MUX & 8:1 MUX Realization',
+        topic: 'Multiplexers',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '8(a)',
+            marks: 2,
+            question: 'What is a Multiplexer?',
+            answerMarkdown:
+              '- A **Multiplexer (MUX)** is a $2^n \\to 1$ data selector switch that routes one of $2^n$ input channels to a single output line based on $n$ select lines.',
+          },
+          {
+            label: '8(b)',
+            marks: 2,
+            question: 'Design a 2-bit XOR gate using a 4:1 Multiplexer.',
+            answerMarkdown:
+              '- Connect select lines $(S_1, S_0) = (A, B)$.\n- Tie data inputs to the XOR truth table: $I_0 = 0,\\ I_1 = 1,\\ I_2 = 1,\\ I_3 = 0$.',
+          },
+          {
+            label: '8(c)',
+            marks: 2,
+            question: 'Implement $F = \\sum m(0,1,2,6,8,9,11,13,14,15)$ using a Multiplexer.',
+            answerMarkdown:
+              '- Using an 8:1 MUX with $(S_2, S_1, S_0) = (A, B, C)$ and remaining variable $D$:\n  - $I_0=1\\ (0,1)$, $I_1=D\'\\ (2)$, $I_2=0$, $I_3=D\'\\ (6)$, $I_4=1\\ (8,9)$, $I_5=D\\ (11)$, $I_6=D\\ (13)$, $I_7=1\\ (14,15)$.',
+          },
+        ],
+      },
+      {
+        id: 'dld18s-q9',
+        number: 'Q9',
+        title: 'Gated D-Latch, 2-Bit D-FF Down Counter & SISO/PIPO Clocks',
+        topic: 'Latches, Counters & Registers',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '9(a)',
+            marks: 2,
+            question: 'Explain the working of a gated D-latch with its circuit diagram.',
+            answerMarkdown:
+              '- Uses an SR-NAND latch fed by $S_g = (D \\cdot \\text{EN})\'$ and $R_g = (D\' \\cdot \\text{EN})\'$.\n- When $\\text{EN}=1$, $Q$ follows $D$ (transparent); when $\\text{EN}=0$, both steering NANDs output `1` so $Q$ holds its previous state.',
+          },
+          {
+            label: '9(b)',
+            marks: 2,
+            question: 'Design a 2-bit down counter using D Flip-Flops.',
+            answerMarkdown:
+              '- For synchronous sequence `11 -> 10 -> 01 -> 00 -> 11`:\n  - $D_0 = Q_0\'$ and $D_1 = Q_1 \\odot Q_0 = (Q_1 \\oplus Q_0)\'$ with a common `CLK`.',
+          },
+          {
+            label: '9(c)',
+            marks: 2,
+            question: 'How many clock pulses are required to transfer `(1001)₂` through a 4-bit `(i)` SISO and `(ii)` PIPO shift register?',
+            answerMarkdown:
+              '- **(i) SISO:** **4 clock pulses** to serially load all 4 bits (**7 pulses** total to shift all 4 bits completely out).\n- **(ii) PIPO:** **1 clock pulse** to load and present all 4 bits simultaneously.',
+          },
+        ],
+      },
+      {
+        id: 'dld18s-q10',
+        number: 'Q10',
+        title: 'Synchronous MOD-6 Down Counter (T Flip-Flops)',
+        topic: 'Synchronous Counters',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '10(a)',
+            marks: 2,
+            question: 'Write the state table for a synchronous MOD-6 down counter using T Flip-Flops.',
+            answerMarkdown:
+              '- Counts `101(5) -> 100(4) -> 011(3) -> 010(2) -> 001(1) -> 000(0) -> 101(5)` (states `110, 111` are don’t-cares).\n- Each row lists $(Q_2Q_1Q_0) \\to (Q_2^+Q_1^+Q_0^+)$ and $T_i = Q_i \\oplus Q_i^+$.',
+          },
+          {
+            label: '10(b)',
+            marks: 2,
+            question: 'Obtain the simplified expressions for the T Flip-Flop inputs.',
+            answerMarkdown:
+              '- $T_0 = 1$, $\\ T_1 = Q_0\'(Q_2 + Q_1)$, $\\ T_2 = Q_1\' Q_0\'$ (using `110, 111` as don’t-cares).',
+          },
+          {
+            label: '10(c)',
+            marks: 2,
+            question: 'Draw the circuit diagram of the MOD-6 synchronous down counter using T Flip-Flops.',
+            answerMarkdown:
+              '- Wire a common `CLK` to all three T-FFs; tie $T_0=1$, feed $(Q_2+Q_1)\\cdot Q_0\'$ into $T_1$, and feed $(Q_1\' \\cdot Q_0\')$ into $T_2$.',
           },
         ],
       },
@@ -1636,25 +3191,159 @@ const dld2018Questions: ExamSection[] = [
     subtitle: 'Pages 13–15 & 18–20 · 30 Marks Mid-Sem',
     questions: [
       {
-        id: 'dld18m-all',
-        number: 'Q1–Q5',
-        title: 'XOR via 4 NANDs, 8,4,-2,-1 to BCD Converter & JK-to-T Conversion',
-        topic: 'Codes, Decoders & Flip-Flops',
-        totalMarks: 30,
+        id: 'dld18m-q1',
+        number: 'Q1',
+        title: 'Minimum-NAND XOR, Mixed Binary Conversion & BCD/XS-3',
+        topic: 'Gates & Number Systems',
+        totalMarks: 6,
         parts: [
           {
-            label: 'Q1–Q2',
-            marks: 12,
-            question: 'Min NAND XOR (4 gates), $(110111.1011)_2 = (55.6875)_{10} = (67.54)_8 = (37.B)_{16}$, Boolean reductions.',
+            label: '1(a)',
+            marks: 2,
+            question: 'Implement a 2-input XOR gate using minimum number of NAND gates.',
             answerMarkdown:
-              '- $2(a): (A+B\')(A\'+B\'+D)(B\'+C+D\') = B\' + ACD$.\n- $2(b): \\sum m(0,5,7)+d(1,4) = B\' + AC$.\n- $2(c): ([(AB)\'A][(AB)\'B])\' = (AB)\' = A\' + B\'$.',
+              '- Requires **4 two-input NAND gates**: $G_1 = (AB)\'$, $G_2 = (A \\cdot G_1)\'$, $G_3 = (B \\cdot G_1)\'$, $Y = (G_2 \\cdot G_3)\' = A \\oplus B$.',
           },
           {
-            label: 'Q3–Q5',
-            marks: 18,
-            question: '8,4,-2,-1 to BCD converter, Full Subtractor via 8:1 MUX, Decoder $F_1,F_2$, and JK-to-T FF conversion.',
+            label: '1(b)',
+            marks: 2,
+            question: 'Convert $(110111.1011)_2$ to decimal, octal, and hexadecimal.',
             answerMarkdown:
-              '- **8,4,-2,-1 to BCD ($W X Y Z \\to A B C D$):** Valid codes are $0000(0), 0111(1), 0110(2), 0101(3), 0100(4), 1011(5), 1010(6), 1001(7), 1000(8), 1111(9)$:\n  - $A = W Y + W Z$\n  - $B = W\' X + W Y\' Z\'$?\n  - Easier pattern: $D = Z$ (Wait: $0000\\to 0, 0111\\to 1$, yes $D=Z$? Wait: odd digits $1,3,5,7,9$ all have $Z=1$! So **$D = Z$**!).\n- **JK to T Flip-Flop:** Tie $J = T$ and $K = T$.',
+              '- **Decimal:** $32+16+4+2+1 + 0.5+0.125+0.0625 = \\mathbf{(55.6875)_{10}}$.\n- **Octal (`110 111 . 101 100`):** $(67.54)_8$.\n- **Hexadecimal (`0011 0111 . 1011`):** $(37.\\text{B})_{16}$.',
+          },
+          {
+            label: '1(c)',
+            marks: 2,
+            question: 'Represent `(456)₁₀` in 8421 BCD and Excess-3 codes.',
+            answerMarkdown:
+              '- **8421 BCD:** `0100 0101 0110`.\n- **Excess-3 (`7, 8, 9`):** `0111 1000 1001`.',
+          },
+        ],
+      },
+      {
+        id: 'dld18m-q2',
+        number: 'Q2',
+        title: 'Boolean Product Reduction, Don’t-Care K-Map & Complement Proof',
+        topic: 'Gate Minimization',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '2(a)',
+            marks: 2,
+            question: 'Simplify $(A+B\')(A\'+B\'+D)(B\'+C+D\')$ using Boolean algebra.',
+            answerMarkdown:
+              '- Factor $B\'$: $(B\'+A)(B\'+A\'+D) = B\' + A(A\'+D) = B\' + AD$.\n- Multiply by $(B\'+C+D\')$: $B\' + AD(C+D\') = \\mathbf{B\' + ACD}$.',
+          },
+          {
+            label: '2(b)',
+            marks: 2,
+            question: 'Simplify $F(A,B,C) = \\sum m(0,5,7) + d(1,4)$ using a K-map.',
+            answerMarkdown:
+              '- Quad $\\{0,1,4,5\\} \\to B\'$ and pair $\\{5,7\\} \\to AC$.\n- **Result:** **$F = B\' + AC$**.',
+          },
+          {
+            label: '2(c)',
+            marks: 2,
+            question: 'Find the complement of $[(AB)\'A][(AB)\'B]$.',
+            answerMarkdown:
+              '- Inside expression simplifies by idempotence/complement: $(AB)\' \\cdot (AB) = 0$.\n- **Complement:** $(0)\' = \\mathbf{1}$.',
+          },
+        ],
+      },
+      {
+        id: 'dld18m-q3',
+        number: 'Q3',
+        title: '8, 4, −2, −1 to BCD Code Converter',
+        topic: 'Code Converters',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '3(a)',
+            marks: 2,
+            question: 'Write the truth table converting `8, 4, −2, −1` $(WXYZ)$ to `8421 BCD` $(ABCD)$.',
+            answerMarkdown: [
+              '| Digit | `8,4,-2,-1` ($WXYZ$) | BCD ($ABCD$) | Digit | `8,4,-2,-1` ($WXYZ$) | BCD ($ABCD$) |',
+              '|---|---|---|---|---|---|',
+              '| `0` | `0000` | `0000` | `5` | `1011` | `0101` |',
+              '| `1` | `0111` | `0001` | `6` | `1010` | `0110` |',
+              '| `2` | `0110` | `0010` | `7` | `1001` | `0111` |',
+              '| `3` | `0101` | `0011` | `8` | `1000` | `1000` |',
+              '| `4` | `0100` | `0100` | `9` | `1111` | `1001` |',
+            ].join('\n'),
+          },
+          {
+            label: '3(b)',
+            marks: 2,
+            question: 'Derive the minimized Boolean expressions for $A, B, C, D$.',
+            answerMarkdown:
+              '- $A = W(X + Y\'Z\') = WX + WY\'Z\'$.\n- $B = WX\'Y + WX\'Z + XY\'Z\'$.\n- $C = Y \\oplus Z$, $\\ D = Z$.',
+          },
+          {
+            label: '3(c)',
+            marks: 2,
+            question: 'Draw the NAND-only logic diagram for the `8,4,−2,−1` to BCD converter.',
+            answerMarkdown:
+              '- Convert each SOP to 2-level NAND: $A = [(WX)\'(WY\'Z\')\']\'$, $B = [(WX\'Y)\'(WX\'Z)\'(XY\'Z\')\']\'$, $C$ via 4-NAND XOR on $(Y,Z)$, and wire $D = Z$ directly.',
+          },
+        ],
+      },
+      {
+        id: 'dld18m-q4',
+        number: 'Q4',
+        title: '3:8 Decoder Expansion, MUX Full Subtractor & Decoder Realization',
+        topic: 'Decoders & Multiplexers',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '4(a)',
+            marks: 2,
+            question: 'Construct a 3:8 decoder using two 2:4 decoders with Enable.',
+            answerMarkdown:
+              '- Feed $(A_1, A_0)$ to both 2:4 decoders; connect $A_2\'$ to `EN` of the lower decoder ($D_0..D_3$) and $A_2$ to `EN` of the upper decoder ($D_4..D_7$).',
+          },
+          {
+            label: '4(b)',
+            marks: 2,
+            question: 'Implement a Full Subtractor using 8:1 Multiplexers.',
+            answerMarkdown:
+              '- Use two 8:1 MUXes with select lines $(S_2,S_1,S_0) = (X, Y, B_{\\text{in}})$.\n- For $D = \\sum m(1,2,4,7)$: tie $I_1=I_2=I_4=I_7=1$ (rest `0`). For $B_{\\text{out}} = \\sum m(1,2,3,7)$: tie $I_1=I_2=I_3=I_7=1$ (rest `0`).',
+          },
+          {
+            label: '4(c)',
+            marks: 2,
+            question: 'Implement $F_1 = XZ + X\'Y\'Z\'$ and $F_2 = X\'Y + XY\'Z\'$ using an active-low 3:8 decoder and NAND gates.',
+            answerMarkdown:
+              '- Expand to minterms: $F_1 = \\sum m(0, 5, 7)$ and $F_2 = \\sum m(2, 3, 4)$.\n- Connect active-low decoder lines $(\\overline{m}_0, \\overline{m}_5, \\overline{m}_7)$ to a 3-input NAND for $F_1$, and $(\\overline{m}_2, \\overline{m}_3, \\overline{m}_4)$ to a 3-input NAND for $F_2$.',
+          },
+        ],
+      },
+      {
+        id: 'dld18m-q5',
+        number: 'Q5',
+        title: 'Latch vs. Flip-Flop, SR vs. JK & JK-to-T Conversion',
+        topic: 'Latches & Flip-Flops',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '5(a)',
+            marks: 2,
+            question: 'Differentiate between a Latch and a Flip-Flop.',
+            answerMarkdown:
+              '- **Latch:** Level-sensitive (transparent whenever `EN=1`/`0`); asynchronous to clock edges.\n- **Flip-Flop:** Edge-triggered (samples inputs and updates $Q$ only at rising or falling `CLK` transitions).',
+          },
+          {
+            label: '5(b)',
+            marks: 2,
+            question: 'Compare SR Flip-Flop and JK Flip-Flop.',
+            answerMarkdown:
+              '- Both have Hold (`00`), Reset (`01`), and Set (`10`), but **$S=R=1$ is invalid/forbidden** in SR-FF, whereas **$J=K=1$ cleanly toggles** $Q \\to Q\'$ in JK-FF.',
+          },
+          {
+            label: '5(c)',
+            marks: 2,
+            question: 'Convert a JK Flip-Flop into a T Flip-Flop and write its characteristic table.',
+            answerMarkdown:
+              '- **Conversion:** Tie $J = K = T$.\n- **Characteristic table:** $T=0 \\implies Q(t+1)=Q(t)$ (Hold); $T=1 \\implies Q(t+1)=Q\'(t)$ (Toggle). Equation: $Q(t+1) = T \\oplus Q$.',
           },
         ],
       },
@@ -1666,25 +3355,152 @@ const dld2018Questions: ExamSection[] = [
     subtitle: 'Pages 16–17 · 30 Marks Mid-Sem',
     questions: [
       {
-        id: 'dld19m-all',
-        number: 'Q1–Q5',
-        title: 'Base-4 Mixed Radix $(789)_{16}+(473)_8=(X)_4$, 2-Bit Comparator & Decoder',
-        topic: 'Number Systems & Combinational Logic',
-        totalMarks: 30,
+        id: 'dld19m-q1',
+        number: 'Q1',
+        title: 'NAND Realization, 9’s/10’s Complement & BCD/XS-3',
+        topic: 'Gates & Number Codes',
+        totalMarks: 6,
         parts: [
           {
-            label: 'Q1–Q2',
-            marks: 12,
-            question: 'NAND $F=X+Y\'Z$, 9’s/10’s comp of $235_{10}$ ($764, 765$), and $(789)_{16} + (473)_8 = (X)_4$.',
+            label: '1(a)',
+            marks: 2,
+            question: 'Implement $F = X + Y\'Z$ using NAND gates only.',
             answerMarkdown:
-              '- $(789)_{16} = 7(256)+8(16)+9 = 1929_{10}$.\n- $(473)_8 = 4(64)+7(8)+3 = 315_{10}$.\n- Sum $= 1929 + 315 = 2244_{10}$. Convert $2244_{10}$ to base 4: $2244 = (203010)_4$ (Check: $2\\cdot 1024 + 3\\cdot 64 + 1\\cdot 4 = 2048 + 192 + 4 = 2244$).',
+              '- Double-complement: $F = [X\' \\cdot (Y\'Z)\']\'$.\n- Requires 4 NAND gates (tied-input inverters for $X\'$ and $Y\'$, one NAND for $(Y\'Z)\'$, and a final NAND combining $X\'$ and $(Y\'Z)\'$).',
           },
           {
-            label: 'Q3–Q5',
-            marks: 18,
-            question: 'Simplify $AB\'C\'+CD\'+BC\'D\'$, 2-bit $A>B$ comparator, and Decoder+NAND $F_1=\\sum(2,4,7), F_2=\\sum(0,2,3,4,7)$.',
+            label: '1(b)',
+            marks: 2,
+            question: 'Find the 9’s and 10’s complements of $(235)_{10}$.',
             answerMarkdown:
-              '- $3(c): AB\'C\' + CD\' + BC\'D\'$ = $AB\'C\' + CD\' + B D\'$ (consensus of $CD\'$ and $BC\'D\'$).\n- **2-bit $A>B$ ($A_1A_0 > B_1B_0$):** $F = A_1B_1\' + A_0B_0\'(A_1 \\odot B_1)$.\n- **Active-low output 3:8 decoder + NAND:** Feed active-low decoder lines $(2,4,7)$ into 3-input NAND for $F_1$; feed $(0,2,3,4,7)$ into 5-input NAND for $F_2$.',
+              '- **9’s complement:** $999 - 235 = \\mathbf{764}$.\n- **10’s complement:** $764 + 1 = \\mathbf{765}$.',
+          },
+          {
+            label: '1(c)',
+            marks: 2,
+            question: 'Represent $(542)_{10}$ in BCD and Excess-3 codes.',
+            answerMarkdown:
+              '- **BCD (8421):** `0101 0100 0010`.\n- **Excess-3 (`8, 7, 5`):** `1000 0111 0101`.',
+          },
+        ],
+      },
+      {
+        id: 'dld19m-q2',
+        number: 'Q2',
+        title: 'Base-4 Mixed Addition, 2’s Complement & Parity Bits',
+        topic: 'Arithmetic & Error Detection',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '2(a)',
+            marks: 2,
+            question: 'Solve $(789)_{16} + (473)_8 = (X)_4$ to find $X$.',
+            answerMarkdown:
+              '- $(789)_{16} = 1929_{10}$; $(473)_8 = 315_{10}$; sum $= 2244_{10}$.\n- Repeated division by 4 yields $X = \\mathbf{(203010)_4}$.',
+          },
+          {
+            label: '2(b)',
+            marks: 2,
+            question: 'Given $X = 10010_2$ and $Y = 10011_2$, compute $X-Y$ and $Y-X$ via 2’s complement.',
+            answerMarkdown:
+              '- **$X - Y$:** `10010 + 01101 = 11111` (no carry $\\implies \\mathbf{-00001_2 = -1_{10}}$).\n- **$Y - X$:** `10011 + 01110 = 1 00001` (carry discarded $\\implies \\mathbf{+00001_2 = +1_{10}}$).',
+          },
+          {
+            label: '2(c)',
+            marks: 2,
+            question: 'Generate the even parity bit and odd parity bit for `A = 0101100`.',
+            answerMarkdown:
+              '- `0101100` has three `1`s (odd).\n- **Even parity bit:** $P_e = \\mathbf{1}$ (makes four `1`s). **Odd parity bit:** $P_o = \\mathbf{0}$ (keeps three `1`s).',
+          },
+        ],
+      },
+      {
+        id: 'dld19m-q3',
+        number: 'Q3',
+        title: 'Boolean Postulate Proofs, Duality & Consensus Simplification',
+        topic: 'Boolean Algebra',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '3(a)',
+            marks: 2,
+            question: 'Prove $X \\cdot X = X$ and $(X\')\' = X$ using Boolean postulates.',
+            answerMarkdown:
+              '- **$X\\cdot X = X$:** $X\\cdot X = X\\cdot X + 0 = X\\cdot X + X\\cdot X\' = X(X+X\') = X\\cdot 1 = X$.\n- **$(X\')\' = X$:** By uniqueness of complement, $X + X\' = 1$ and $X\\cdot X\' = 0$, so the complement of $X\'$ must be $X$.',
+          },
+          {
+            label: '3(b)',
+            marks: 2,
+            question: 'Find the dual of $F = XY\' + (Y+Z)(X+Z\')$.',
+            answerMarkdown:
+              '- Interchange `+` and `·`: **$F^D = (X + Y\')(YZ + XZ\')$**.',
+          },
+          {
+            label: '3(c)',
+            marks: 2,
+            question: 'Simplify $F = AB\'C\' + CD\' + BC\'D\'$.',
+            answerMarkdown:
+              '- By consensus/absorption ($CD\' + BC\'D\' = D\'(C + BC\') = D\'(C+B) = CD\' + BD\'$):\n- **Result:** **$F = AB\'C\' + CD\' + BD\'$**.',
+          },
+        ],
+      },
+      {
+        id: 'dld19m-q4',
+        number: 'Q4',
+        title: '2-Bit Comparator (A > B) & 4-Bit Binary-to-Gray Converter',
+        topic: 'Comparators & Code Converters',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '4(a)',
+            marks: 2,
+            question: 'Design a 2-bit magnitude comparator checking $A > B$ ($A_1A_0 > B_1B_0$).',
+            answerMarkdown:
+              '- $A > B$ if MSB $A_1 > B_1$ ($A_1B_1\'$) OR MSBs match ($A_1\\odot B_1$) and $A_0 > B_0$ ($A_0B_0\'$).\n- **Equation:** $F_{A>B} = \\mathbf{A_1B_1\' + A_0B_0\'(A_1 \\odot B_1)}$.',
+          },
+          {
+            label: '4(b)',
+            marks: 2,
+            question: 'Write the truth table for a 4-bit Binary-to-Gray code converter.',
+            answerMarkdown:
+              '- Maps 16 binary rows `0000–1111` to reflected Gray `0000, 0001, 0011, 0010, 0110, 0111, 0101, 0100, 1100, ..., 1000`.',
+          },
+          {
+            label: '4(c)',
+            marks: 2,
+            question: 'Derive the simplified Gray code equations for $G_3, G_2, G_1, G_0$.',
+            answerMarkdown:
+              '- $G_3 = B_3$, $\\ G_2 = B_3 \\oplus B_2$, $\\ G_1 = B_2 \\oplus B_1$, $\\ G_0 = B_1 \\oplus B_0$.',
+          },
+        ],
+      },
+      {
+        id: 'dld19m-q5',
+        number: 'Q5',
+        title: '3:8 Decoder Expansion, MUX Full Subtractor & Active-Low Decoder',
+        topic: 'Decoders & Multiplexers',
+        totalMarks: 6,
+        parts: [
+          {
+            label: '5(a)',
+            marks: 2,
+            question: 'Construct a 3:8 decoder using two 2:4 decoders with Enable.',
+            answerMarkdown:
+              '- Parallel $(A_1, A_0)$ inputs to both 2:4 decoders; connect $A_2\'$ to lower `EN` ($D_0..D_3$) and $A_2$ to upper `EN` ($D_4..D_7$).',
+          },
+          {
+            label: '5(b)',
+            marks: 2,
+            question: 'Implement a Full Subtractor using 8:1 Multiplexers.',
+            answerMarkdown:
+              '- Select lines $(X, Y, B_{\\text{in}})$ on two 8:1 MUXes: tie `1` on $(1,2,4,7)$ for Difference $D$ and `1` on $(1,2,3,7)$ for Borrow $B_{\\text{out}}$ (rest `0`).',
+          },
+          {
+            label: '5(c)',
+            marks: 2,
+            question: 'Implement $F_1 = \\sum(2,4,7)$ and $F_2 = \\sum(0,2,3,4,7)$ using an active-low 3:8 decoder and NAND gates.',
+            answerMarkdown:
+              '- Feed active-low decoder outputs $(\\overline{m}_2, \\overline{m}_4, \\overline{m}_7)$ into a 3-input NAND for $F_1$.\n- Feed $(\\overline{m}_0, \\overline{m}_2, \\overline{m}_3, \\overline{m}_4, \\overline{m}_7)$ into a 5-input NAND for $F_2$.',
           },
         ],
       },
@@ -1693,44 +3509,271 @@ const dld2018Questions: ExamSection[] = [
   {
     id: 'dld18-assign1',
     label: 'Assignment 1 (CSE1011)',
-    subtitle: 'Pages 27–29 · 20 Practice Problems (Bases, Gates F/G/H & K-Maps)',
+    subtitle: 'Pages 27–29 · 20 Practice Problems (P1–P20 Complete)',
     questions: [
       {
-        id: 'dld18a-1to10',
-        number: 'P1–P11',
-        title: 'Base Conversions, Base Equation ($X=3,6 \\implies b=8$) & Hex Comp',
+        id: 'dld18a-p1',
+        number: 'P1',
+        title: 'Decimal to Hexadecimal, Octal & Binary Conversions',
         topic: 'Assignment Number Systems',
-        totalMarks: 20,
+        totalMarks: 8,
         parts: [
           {
-            label: 'P5, P9–P11',
-            marks: 10,
-            question: 'Base if $X^2 - 11X + 22 = 0$ has roots $3, 6$; $(16)_{10}=(100)_y$; $(432)_5=(X)_7$; 16’s comp of $(\\text{BABA})_{16}$.',
+            label: 'P1(a)',
+            marks: 2,
+            question: 'Convert $(123)_{10}$ to hexadecimal, octal, and binary.',
             answerMarkdown:
-              '- **P5:** $3 + 6 = 9 = (11)_b = b + 1 \\implies b = 8$ (product $18 = (22)_8$ confirms).\n- **P9:** $y^2 = 16 \\implies y = 4$.\n- **P10(a):** $(432)_5 = 100+15+2 = 117_{10} = (225)_7$.\n- **P11:** 15’s comp of `BABA` is `4545`; add 1 $\\implies$ **16’s comp = `(4546)_16`**.',
+              '- **Binary:** `1111011`₂ · **Octal:** `173`₈ · **Hex:** `7B`₁₆.',
+          },
+          {
+            label: 'P1(b)',
+            marks: 2,
+            question: 'Convert $(356)_{10}$ to hexadecimal, octal, and binary.',
+            answerMarkdown:
+              '- **Binary:** `101100100`₂ · **Octal:** `544`₈ · **Hex:** `164`₁₆.',
+          },
+          {
+            label: 'P1(c)',
+            marks: 2,
+            question: 'Convert $(1063)_{10}$ to hexadecimal, octal, and binary.',
+            answerMarkdown:
+              '- **Binary:** `10000100111`₂ · **Octal:** `2047`₈ · **Hex:** `427`₁₆.',
+          },
+          {
+            label: 'P1(d)',
+            marks: 2,
+            question: 'Convert $(725.25)_{10}$ to hexadecimal, octal, and binary.',
+            answerMarkdown:
+              '- **Binary:** `1011010101.01`₂ · **Octal:** `1325.2`₈ · **Hex:** `2D5.4`₁₆.',
           },
         ],
       },
       {
-        id: 'dld18a-11to20',
-        number: 'P11–P20',
-        title: 'Gate Circuits ($F, G, H$), K-Maps, SOP/POS & NAND/NOR Implementations',
-        topic: 'Assignment Logic Circuits',
-        totalMarks: 20,
+        id: 'dld18a-p2',
+        number: 'P2',
+        title: 'Binary Addition and Subtraction',
+        topic: 'Assignment Binary Arithmetic',
+        totalMarks: 6,
         parts: [
           {
-            label: 'P11',
-            marks: 5,
-            question: 'Determine and simplify $F, G, H$ from the three gate diagrams on page 28.',
+            label: 'P2(a)',
+            marks: 2,
+            question: 'Add and subtract `(1111)₂` and `(1001)₂`.',
             answerMarkdown:
-              '- **Circuit $F$:** $(A\'+B)$ ANDed with $B\'$ gives $A\'B\'$; inverted to $A+B$; ANDed with $C$ gives $C(A+B)$; NORed with $B\'$ gives $[C(A+B) + B\']\' = B\\cdot (C\' + A\'B\') = B C\'$.\n- **Circuit $G$:** $((AB)\' \\cdot (B+C))\' = AB + B\'C\'$, ANDed with $(B+C)$ gives **$G = AB$**.\n- **Circuit $H$:** $[W X\' (Y\' + Z\')] \' = W\' + X + Y Z$.',
+              '- **Sum:** `1111 + 1001 = 11000₂` (`24`). **Diff:** `1111 - 1001 = 0110₂` (`6`).',
           },
           {
-            label: 'P14–P16',
-            marks: 15,
-            question: 'Simplify $F(A,B,C,D)=BD\'+B\'CD+ABC+ABC\'D+B\'D\'$ and truth table $F_1, F_2$.',
+            label: 'P2(b)',
+            marks: 2,
+            question: 'Add and subtract `(1101001)₂` and `(110110)₂`.',
             answerMarkdown:
-              '- **P14:** $F = D\' + AB + B\'C$ (SOP); $F = (B+C+D\')(A+B\'+D\')$ (POS).\n- **P16:** $F_1 = \\sum m(0,5,6,7) = \\prod M(1,2,3,4) = A\'B\'C\' + AB + AC$; $F_2 = \\sum m(1,2,3,5,7) = \\prod M(0,4,6) = C + A\'B$.',
+              '- **Sum:** `1101001 + 0110110 = 10011111₂` (`159`). **Diff:** `1101001 - 0110110 = 0110011₂` (`51`).',
+          },
+          {
+            label: 'P2(c)',
+            marks: 2,
+            question: 'Add and subtract `(100010)₂` and `(11101)₂`.',
+            answerMarkdown:
+              '- **Sum:** `100010 + 011101 = 111111₂` (`63`). **Diff:** `100010 - 011101 = 000101₂` (`5`).',
+          },
+        ],
+      },
+      {
+        id: 'dld18a-p3',
+        number: 'P3',
+        title: 'Decimal Subtraction Using 9’s Complement',
+        topic: 'Assignment Complement Arithmetic',
+        totalMarks: 4,
+        parts: [
+          {
+            label: 'P3(a)',
+            marks: 2,
+            question: 'Compute `5250 − 321` using 9’s complement.',
+            answerMarkdown:
+              '- 4-digit 9’s comp of `0321` is `9678`. `5250 + 9678 = 14928`; add end-around carry `1` $\\implies \\mathbf{4929}$.',
+          },
+          {
+            label: 'P3(b)',
+            marks: 2,
+            question: 'Compute `753 − 864` using 9’s complement.',
+            answerMarkdown:
+              '- 9’s comp of `864` is `135`. `753 + 135 = 888` (no carry $\\implies$ negative 9’s comp of `888`): **$-111$**.',
+          },
+        ],
+      },
+      {
+        id: 'dld18a-p4',
+        number: 'P4',
+        title: 'Binary Subtraction Using 2’s Complement',
+        topic: 'Assignment Complement Arithmetic',
+        totalMarks: 6,
+        parts: [
+          {
+            label: 'P4(a)',
+            marks: 2,
+            question: 'Compute `11010 − 1101` using 2’s complement.',
+            answerMarkdown:
+              '- 5-bit 2’s comp of `01101` is `10011`. `11010 + 10011 = 1 01101` (discard carry) $\\implies \\mathbf{+01101_2 (+13)}$.',
+          },
+          {
+            label: 'P4(b)',
+            marks: 2,
+            question: 'Compute `10010 − 10011` using 2’s complement.',
+            answerMarkdown:
+              '- 2’s comp of `10011` is `01101`. `10010 + 01101 = 11111` (MSB `1`, no carry $\\implies$ negative): **$-00001_2 (-1)$**.',
+          },
+          {
+            label: 'P4(c)',
+            marks: 2,
+            question: 'Compute `11010 − 10000` using 2’s complement.',
+            answerMarkdown:
+              '- 2’s comp of `10000` is `10000`. `11010 + 10000 = 1 01010` (discard carry) $\\implies \\mathbf{+01010_2 (+10)}$.',
+          },
+        ],
+      },
+      {
+        id: 'dld18a-p5to11',
+        number: 'P5–P11',
+        title: 'Base Equations, BCD/XS-3, Postulate Proofs & Hex Complement',
+        topic: 'Assignment Number Systems & Boolean Proofs',
+        totalMarks: 14,
+        parts: [
+          {
+            label: 'P5',
+            marks: 2,
+            question: 'The solutions of $X^2 - 11X + 22 = 0$ are $X=3$ and $X=6$. Find base $b$.',
+            answerMarkdown:
+              '- Sum of roots: $3 + 6 = 9 = (11)_b = b + 1 \\implies \\mathbf{b = 8}$ (product $18 = (22)_8$ verifies).',
+          },
+          {
+            label: 'P6',
+            marks: 2,
+            question: 'Represent `(542)₁₀` in BCD and 8421 BCD code.',
+            answerMarkdown:
+              '- Standard BCD and 8421 BCD are identical weighted codes: **`0101 0100 0010`**.',
+          },
+          {
+            label: 'P7',
+            marks: 2,
+            question: 'Prove that Excess-3 code is a self-complementing code.',
+            answerMarkdown:
+              '- For any decimal digit $d$, its XS-3 code is $(d+3)_2$. Taking the 1’s (bitwise) complement in 4 bits gives $15 - (d+3) = 12 - d = (9 - d) + 3$, which is the XS-3 code of the 9’s complement $(9-d)$.',
+          },
+          {
+            label: 'P8',
+            marks: 2,
+            question: 'Prove $X + X = X$ and $X + 1 = 1$ using Boolean postulates.',
+            answerMarkdown:
+              '- $X+X = (X+X)\\cdot 1 = (X+X)(X+X\') = X + XX\' = X + 0 = \\mathbf{X}$.\n- $X+1 = 1\\cdot(X+1) = (X+X\')(X+1) = X + X\'\\cdot 1 = X + X\' = \\mathbf{1}$.',
+          },
+          {
+            label: 'P9',
+            marks: 2,
+            question: 'Given $(16)_{10} = (100)_y$, find $y$.',
+            answerMarkdown:
+              '- $1\\cdot y^2 + 0\\cdot y + 0 = 16 \\implies y^2 = 16 \\implies \\mathbf{y = 4}$ (base is positive).',
+          },
+          {
+            label: 'P10(a)–(b)',
+            marks: 4,
+            question: 'Find $X$: `(a)` $(432)_5 = (X)_7$ and `(b)` $(789)_{16} + (473)_8 = (X)_4$.',
+            answerMarkdown:
+              '- **(a):** $(432)_5 = 4(25)+3(5)+2 = 117_{10} = \\mathbf{(225)_7}$.\n- **(b):** $1929_{10} + 315_{10} = 2244_{10} = \\mathbf{(203010)_4}$.',
+          },
+          {
+            label: 'P11(Hex)',
+            marks: 2,
+            question: 'Find the 16’s complement of $(\\text{BABA})_{16}$.',
+            answerMarkdown:
+              '- 15’s complement (`FFFF - BABA`) = `4545`; add 1 $\\implies$ **16’s complement = `(4546)₁₆`**.',
+          },
+        ],
+      },
+      {
+        id: 'dld18a-p11to15',
+        number: 'P11–P15',
+        title: 'Gate Circuit Analysis (F, G, H), Algebra & K-Map Simplifications',
+        topic: 'Assignment Logic Circuits & K-Maps',
+        totalMarks: 18,
+        parts: [
+          {
+            label: 'P11(F,G,H)',
+            marks: 6,
+            question: 'Find and simplify $F, G, H$ from the three gate diagrams on page 28.',
+            answerMarkdown:
+              '- **Circuit $F$:** $((A\'+B)B\')\' = (A\'B\')\' = A+B$; ANDed with $C$ gives $C(A+B)$; ORed with $B\'$ gives $C(A+B) + B\' = AC + BC + B\' = \\mathbf{B\' + C}$.\n- **Circuit $G$:** $((AB)\' \\cdot (B+C))\' = AB + B\'C\'$; ANDed with $(B+C)$ gives **$G = AB$**.\n- **Circuit $H$:** $[(W\'X\')(Y\'+Z\')] \' = \\mathbf{W + X + YZ}$.',
+          },
+          {
+            label: 'P12(1)–(4)',
+            marks: 4,
+            question: 'Minimize: `(1)` $A[B + C\'(\\overline{AB + AC\'})]$, `(2)` $A + B[AC + (B+C\')D]$, `(3)` $(\\overline{A + \\overline{BC}})(AB + AB\'C)$, `(4)` $(B+BC)(B+BC\')(B+D)$.',
+            answerMarkdown:
+              '- **(1):** $A[B + C\'(A\'+B\'C)] = A(B + A\'C\') = \\mathbf{AB}$.\n- **(2):** $A + ABC + BD + BC\'D = \\mathbf{A + BD}$.\n- **(3):** $(A\'BC)(A(B+B\'C)) = \\mathbf{0}$ ($A\'\\cdot A = 0$).\n- **(4):** $B \\cdot B \\cdot (B+D) = \\mathbf{B}$.',
+          },
+          {
+            label: 'P13(a)–(e)',
+            marks: 4,
+            question: 'Simplify using Boolean theorems: `(a)` $ABCD\'+A\'B\'CD+CD\'$, `(b)` $AB\'C\'+CD\'+BC\'D\'$, `(c)` $(A+B\')(A\'+B\'+D)(B\'+C+D\')$, `(d)` $xy\'+z+(x\'+y)z\'$, `(e)` $w\'x\'+x\'y\'+yz+w\'z\'$.',
+            answerMarkdown:
+              '- **(a):** $CD\'(AB+1) + A\'B\'CD = CD\' + A\'B\'CD = \\mathbf{C(D\' + A\'B\')}$.\n- **(b):** $AB\'C\' + CD\' + BD\'$.\n- **(c):** $(B\'+AD)(B\'+C+D\') = \\mathbf{B\' + ACD}$.\n- **(d):** $xy\' + z + x\' + y = (x\'+y\') + y + z = \\mathbf{1}$.\n- **(e):** $w\'x\'$ is covered by $x\'y\' + w\'z\' + yz \\implies \\mathbf{x\'y\' + yz + w\'z\'}$.',
+          },
+          {
+            label: 'P14(a)–(b)',
+            marks: 2,
+            question: 'Plot $F(A,B,C,D) = BD\' + B\'CD + ABC + ABC\'D + B\'D\'$ on a K-map for minimum SOP & POS.',
+            answerMarkdown:
+              '- **Minimum SOP:** $F = \\mathbf{D\' + AB + B\'C}$ (octet $D\'$, quad $AB$, quad $B\'C$; zeros at $\\{1, 5, 7, 9\\}$).\n- **Minimum POS:** Group zeros $\\{1, 9\\} \\to (B+C+D\')$ and $\\{5, 7\\} \\to (A+B\'+D\') \\implies \\mathbf{F = (B+C+D\')(A+B\'+D\')}$.',
+          },
+          {
+            label: 'P15(a)–(d)',
+            marks: 4,
+            question: 'Minimize: `(a)` $\\sum m(0,2,3,4,7,8,14)$, `(b)` $\\sum m(1,2,4,15)+d(0,3,14)$, `(c)` $\\prod M(1,2,3,4,9,15)$, `(d)` $\\prod M(0,2,4,6,8)\\cdot D(1,9,12,15)$.',
+            answerMarkdown:
+              '- **(a):** $a\'c\'d\' + b\'c\'d\' + a\'cd + a\'b\'c + abcd\'$.\n- **(b):** $a\'b\' + a\'c\'d\' + abc$.\n- **(c):** $(b+c+d\')(a+b+c\')(a+b\'+c+d)(a\'+b\'+c\'+d\')$.\n- **(d):** $(a+d)(b+c)$ (or $(a+d)(c+d)$).',
+          },
+        ],
+      },
+      {
+        id: 'dld18a-p16to20',
+        number: 'P16–P20',
+        title: 'Truth Table SOP/POS, Canonical Forms & NAND/NOR Gates',
+        topic: 'Assignment Synthesis & Universal Gates',
+        totalMarks: 10,
+        parts: [
+          {
+            label: 'P16',
+            marks: 2,
+            question: 'Express $F_1, F_2$ from the truth table on p.29 in product of maxterms and minimal SOP/POS.',
+            answerMarkdown:
+              '- **$F_1$:** $\\prod M(1,2,3,4)$; **SOP:** $A\'B\'C\' + AB + AC$; **POS:** $(A+B\')(A+C\')(A\'+B+C)$.\n- **$F_2$:** $\\prod M(0,4,6)$; **SOP:** $C + A\'B$; **POS:** $(B+C)(A\'+C)$.',
+          },
+          {
+            label: 'P17',
+            marks: 2,
+            question: 'Find the canonical minterms and maxterms of $F_1 = x\'y\' + yz + xz\'$.',
+            answerMarkdown:
+              '- **Minterms:** $x\'y\'(0,1) + yz(3,7) + xz\'(4,6) = \\mathbf{\\sum m(0, 1, 3, 4, 6, 7)}$.\n- **Maxterms:** $\\mathbf{\\prod M(2, 5)}$.',
+          },
+          {
+            label: 'P18',
+            marks: 2,
+            question: 'Simplify $F = (B\'+D\')(A\'+C\'+D)(A+B\'+C\'+D)(A\'+B+C\'+D\')$ and implement with NAND gates.',
+            answerMarkdown:
+              '- Zeros at $\\{5,6,7,10,11,13,14,15\\} \\implies$ ones at $\\sum m(0,1,2,3,4,8,9,12)$.\n- **Minimal SOP:** $F = A\'B\' + C\'D\' + B\'C\' = \\mathbf{[(A\'B\')\'(C\'D\')\'(B\'C\')\']\'}$ (NAND-only).',
+          },
+          {
+            label: 'P19',
+            marks: 2,
+            question: 'Implement $F = X\'Y + XY\' + Z$ using NOR gates only.',
+            answerMarkdown:
+              '- Zero cells are only `000(0)` and `110(6)`, so POS $= (X+Y+Z)(X\'+Y\'+Z)$.\n- **2-level NOR:** $F = \\big[(X+Y+Z)\' + (X\'+Y\'+Z)\'\\big]\'$.',
+          },
+          {
+            label: 'P20',
+            marks: 2,
+            question: 'Implement an EX-OR gate using the minimum number of NAND and NOR gates.',
+            answerMarkdown:
+              '- **Minimum NAND (4 gates):** $G_1=(AB)\',\\ G_2=(AG_1)\',\\ G_3=(BG_1)\',\\ Y=(G_2G_3)\'$.\n- **Minimum NOR (5 gates):** $G_1=(A+B)\',\\ G_2=(A+G_1)\',\\ G_3=(B+G_1)\',\\ G_4=(G_2+G_3)\'$ (XNOR), $Y=(G_4)\'$.',
           },
         ],
       },
@@ -1863,7 +3906,7 @@ export const DLD_PAPERS: ExamPaperMeta[] = [
     semester: '3rd Sem',
     pageCount: 4,
     fullMarks: 60,
-    coverageSummary: 'Complete solutions including Q9(b) JK feedback loop & Q10(c) PLA dot-matrix diagram',
+    coverageSummary: 'Q1–Q10 (30 sub-parts) complete 2-mark solutions including Q8(b) 8:1 MUX, Q9(b) JK circuit & Q10(c) PLA dot-matrix',
     sections: [
       {
         id: 'dld23-all',
@@ -1898,7 +3941,7 @@ export const DLD_PAPERS: ExamPaperMeta[] = [
     semester: '3rd Sem',
     pageCount: 17,
     fullMarks: '5 × 60',
-    coverageSummary: 'Covers all 5 End-Sem papers: Jan 2024, Jan 2023, Dec 2019, Apr 2019, and Nov 2018',
+    coverageSummary: 'Complete 2-mark sub-part solutions for all 5 End-Sem papers (Jan 2024, Jan 2023, Dec 2019, Apr 2019 & Nov 2018)',
     sections: dldPyq24to18Sections,
     solverPresets: [
       {
@@ -1931,7 +3974,7 @@ export const DLD_PAPERS: ExamPaperMeta[] = [
     semester: '3rd Sem',
     pageCount: 29,
     fullMarks: '60 / 30 / Assign',
-    coverageSummary: 'Covers Summer Quarter Jun 2018, Mid-Sem Oct 2018, Mid-Sem Sep 2019 & Assignment 1 (P1–P20)',
+    coverageSummary: 'Complete 2-mark solutions for Summer Jun 2018 (Q1–Q10), Mid-Sem Oct 2018 (Q1–Q5), Mid-Sem Sep 2019 (Q1–Q5) & Assignment 1 (P1–P20)',
     sections: dld2018Questions,
     solverPresets: [
       {
