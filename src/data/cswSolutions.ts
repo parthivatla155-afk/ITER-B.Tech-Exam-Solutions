@@ -2197,8 +2197,11 @@ const cswSections: ExamSection[] = [
               '```python',
               'def generate_bill(item: str, price: float, quantity: int = 1,',
               '                  discount: float = 0.0, tax_rate: float = 0.05) -> float:',
-              '    # Parameter defaults handle optional quantity, discount (%), and tax',
-              '    pass',
+              '    subtotal = price * quantity',
+              '    after_disc = subtotal * (1 - discount / 100)',
+              '    tax = after_disc * tax_rate',
+              '    total = after_disc + tax',
+              '    return total',
               '```',
             ].join('\n'),
           },
@@ -2667,16 +2670,26 @@ export const CSW_PAPERS: ExamPaperMeta[] = [
     solverPresets: [
       {
         id: 'csw-p1',
+        label: 'Full Standalone Python Script for Set 1',
+        prompt: 'Write complete standalone, runnable Python programs with sample console output for Set 1 (pages 1–4) Q1 through Q10 covering strings, stack RPN, regex, file I/O, struct, pickle, OOP classes, and NumPy/Matplotlib.',
+      },
+      {
+        id: 'csw-p2',
+        label: 'Full Standalone Python Script for Set 2',
+        prompt: 'Write complete standalone, runnable Python programs with sample console output for Set 2 (pages 5–7) Q1 through Q10 covering password validation, functional programming (map/filter/reduce), file word counting, CSV processing, bank account OOP, and NumPy statistics/dice rolls.',
+      },
+      {
+        id: 'csw-p3',
         label: 'Full Standalone Python Script for Set 3',
         prompt: 'Write complete standalone, runnable Python programs with sample console output for Set 3 (pages 8–11) Q1 through Q10.',
       },
       {
-        id: 'csw-p2',
+        id: 'csw-p4',
         label: 'Full Standalone Python Script for Set 4',
         prompt: 'Write complete standalone, runnable Python programs with exception handling for Set 4 (pages 12–15) Q1 through Q10.',
       },
       {
-        id: 'csw-p3',
+        id: 'csw-p5',
         label: 'Full Standalone Python Script for Set 5',
         prompt: 'Write complete standalone, runnable Python programs with sample output for Set 5 (pages 16–18) Q1 through Q10.',
       },

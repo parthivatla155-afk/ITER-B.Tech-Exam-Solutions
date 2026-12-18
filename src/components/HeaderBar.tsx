@@ -1,25 +1,12 @@
-import {
-  BookOpenCheck,
-  Clock,
-  Columns2,
-  FileText,
-  PanelLeft,
-  Pause,
-  Play,
-  Sparkles,
-} from 'lucide-react';
-import { formatClock } from '../utils/timeUtils';
+import { BookOpenCheck, Columns2, FileText, PanelLeft, Sparkles } from 'lucide-react';
 
-export type WorkspaceViewMode = 'planner' | 'solutions' | 'split' | 'solver';
+export type WorkspaceViewMode = 'solutions' | 'split' | 'solver';
 
 interface HeaderBarProps {
   viewMode: WorkspaceViewMode;
   onChangeViewMode: (mode: WorkspaceViewMode) => void;
   sidebarOpen: boolean;
   onToggleSidebar: () => void;
-  timerRemainingSec: number;
-  timerRunning: boolean;
-  onToggleTimer: () => void;
 }
 
 export function HeaderBar({
@@ -27,9 +14,6 @@ export function HeaderBar({
   onChangeViewMode,
   sidebarOpen,
   onToggleSidebar,
-  timerRemainingSec,
-  timerRunning,
-  onToggleTimer,
 }: HeaderBarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -59,28 +43,15 @@ export function HeaderBar({
           </button>
         </div>
 
-        {/* Zone 2: Clean single-line view navigation */}
+        {/* Zone 2: Clean view navigation */}
         <nav
           aria-label="Workspace View"
           className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-200 bg-slate-50 p-0.5"
         >
           <button
             type="button"
-            onClick={() => onChangeViewMode('planner')}
-            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded px-2.5 py-1 text-xs font-semibold transition ${
-              viewMode === 'planner'
-                ? 'bg-white text-blue-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Clock className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Time Planner</span>
-            <span className="sm:hidden">Plan</span>
-          </button>
-          <button
-            type="button"
             onClick={() => onChangeViewMode('solutions')}
-            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded px-2.5 py-1 text-xs font-semibold transition ${
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded px-3 py-1.5 text-xs font-semibold transition ${
               viewMode === 'solutions'
                 ? 'bg-white text-blue-700 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -92,7 +63,7 @@ export function HeaderBar({
           <button
             type="button"
             onClick={() => onChangeViewMode('split')}
-            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded px-2.5 py-1 text-xs font-semibold transition ${
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded px-3 py-1.5 text-xs font-semibold transition ${
               viewMode === 'split'
                 ? 'bg-white text-blue-700 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -105,7 +76,7 @@ export function HeaderBar({
           <button
             type="button"
             onClick={() => onChangeViewMode('solver')}
-            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded px-2.5 py-1 text-xs font-semibold transition ${
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded px-3 py-1.5 text-xs font-semibold transition ${
               viewMode === 'solver'
                 ? 'bg-white text-blue-700 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -116,32 +87,7 @@ export function HeaderBar({
             <span className="sm:hidden">Solve</span>
           </button>
         </nav>
-
-        {/* Zone 3: Single Primary Focus Timer Action */}
-        <div className="flex shrink-0 items-center">
-          <button
-            type="button"
-            onClick={onToggleTimer}
-            title="Start or pause active study timer (Space)"
-            className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 py-1.5 font-mono text-xs font-semibold tabular-nums transition ${
-              timerRunning
-                ? 'bg-blue-700 text-white hover:bg-blue-800'
-                : 'bg-slate-900 text-white hover:bg-slate-800'
-            }`}
-          >
-            {timerRunning ? (
-              <Pause className="h-3.5 w-3.5 shrink-0" />
-            ) : (
-              <Play className="h-3.5 w-3.5 shrink-0" />
-            )}
-            <span>{formatClock(timerRemainingSec)}</span>
-            <span className="hidden sm:inline font-sans">
-              {timerRunning ? 'Pause' : 'Focus'}
-            </span>
-          </button>
-        </div>
       </div>
     </header>
   );
 }
-
