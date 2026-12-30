@@ -8,6 +8,7 @@ import { Check, Copy } from 'lucide-react';
 interface MarkdownMathProps {
   content: string;
   className?: string;
+  inline?: boolean;
 }
 
 function CodeBlock({
@@ -54,17 +55,23 @@ function CodeBlock({
   );
 }
 
-export function MarkdownMath({ content, className = '' }: MarkdownMathProps) {
+export function MarkdownMath({ content, className = '', inline = false }: MarkdownMathProps) {
+  const Wrapper = inline ? 'span' : 'div';
+  const wrapperClass = inline ? className : `exam-prose ${className}`;
+
   return (
-    <div className={`exam-prose ${className}`}>
+    <Wrapper className={wrapperClass}>
       <ReactMarkdown
         remarkPlugins={[remarkMath, remarkGfm]}
         rehypePlugins={[rehypeKatex]}
         components={{
+          p({ children }) {
+            return inline ? <>{children}</> : <p>{children}</p>;
+          },
           code(props) {
             const { className: codeClassName, children, ...rest } = props;
             const text = String(children ?? '');
-            const isBlock = Boolean(codeClassName) || text.includes('\n');
+            const isBlock = !inline && (Boolean(codeClassName) || text.includes('\n'));
             if (!isBlock) {
               return (
                 <code className={codeClassName} {...rest}>
@@ -81,6 +88,6 @@ export function MarkdownMath({ content, className = '' }: MarkdownMathProps) {
       >
         {content}
       </ReactMarkdown>
-    </div>
+    </Wrapper>
   );
 }

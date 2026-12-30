@@ -318,7 +318,7 @@ export function SolutionWorkspace({
                 {question.number}
               </span>
               <h4 className="text-sm font-bold text-slate-900 sm:text-[15px]">
-                {question.title}
+                <MarkdownMath content={question.title} inline />
               </h4>
             </div>
             <div className="flex flex-wrap items-center gap-2">
