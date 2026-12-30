@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #f8fafc;
+    color: #0f172a;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+.exam-prose {
+  font-family: var(--font-serif);
+  color: #1e293b;
+  font-size: 0.96rem;
+  line-height: 1.7;
+}
+
+.exam-prose p {
+  margin-top: 0.45rem;
+  margin-bottom: 0.45rem;
+}
+
+.exam-prose ul,
+.exam-prose ol {
+  margin: 0.45rem 0 0.55rem 1.25rem;
+}
+
+.exam-prose ul {
+  list-style-type: disc;
+}
+
+.exam-prose ol {
+  list-style-type: decimal;
+}
+
+.exam-prose li {
+  margin-bottom: 0.25rem;
+}
+
+.exam-prose strong {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.exam-prose code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  background-color: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.25rem;
+  padding: 0.08rem 0.32rem;
+}
+
+.exam-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.exam-prose th,
+.exam-prose td {
+  border: 1px solid #cbd5e1;
+  padding: 0.4rem 0.65rem;
+  text-align: left;
+}
+
+.exam-prose th {
+  background-color: #f1f5f9;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.exam-prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.4rem 0;
+  margin: 0.55rem 0;
+}

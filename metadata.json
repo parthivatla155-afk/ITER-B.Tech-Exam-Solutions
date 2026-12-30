@@ -1,0 +1,6 @@
+{
+  "name": "ITER Sem-3 Exam Solutions Hub",
+  "description": "Step-by-step worked solutions, side-by-side PDF viewer, and deep PDF solver for all 14 ITER B.Tech 3rd Semester End-Semester & PYQ papers (DLD, AD-1, CSW Python, P&S, IES, and Microeconomics).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
