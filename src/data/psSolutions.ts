@@ -489,10 +489,10 @@ const ps2019Questions: QuestionSolution[] = [
       {
         label: '4(b)',
         marks: 2,
-        question: 'Profit $X$ (in $\\$5000$ units) has PDF $f(x) = 2(1-x),\\ 0 < x < 1$. Find average profit per car.',
+        question: 'Profit $X$ (in $\\text{\\textdollar}5000$ units) has PDF $f(x) = 2(1-x),\\ 0 < x < 1$. Find average profit per car.',
         answerMarkdown: [
           '- $E(X) = \\int_0^1 x \\cdot 2(1-x)\\,dx = 2\\left[\\frac{x^2}{2} - \\frac{x^3}{3}\\right]_0^1 = \\frac{1}{3}$.',
-          '- **Average Profit:** $\\frac{1}{3} \\times \\$5000 = \\mathbf{\\$1,666.67}$.',
+          '- **Average Profit:** $\\frac{1}{3} \\times \\text{\\textdollar}5000 = \\mathbf{\\text{\\textdollar}1,666.67}$.',
         ].join('\n\n'),
       },
       {
@@ -750,18 +750,6 @@ export const PS_PAPERS: ExamPaperMeta[] = [
         questions: ps2025Questions,
       },
     ],
-    solverPresets: [
-      {
-        id: 'ps25-p1',
-        label: 'Full Summation Table for Q10 Regression',
-        prompt: 'Show the complete row-by-row table of $x, y, x^2, y^2, xy$ and normal equations for Q10.',
-      },
-      {
-        id: 'ps25-p2',
-        label: 'Full Derivation of Q8(a) MGF & Q8(b) MLE',
-        prompt: 'Write out every algebraic step in deriving the Poisson MGF in Q8(a) and Binomial MLE in Q8(b).',
-      },
-    ],
   },
   {
     id: 'ps-dec-2019',
@@ -783,13 +771,6 @@ export const PS_PAPERS: ExamPaperMeta[] = [
         label: 'Complete Paper (Q1–Q10 · All 30 Parts)',
         subtitle: 'Odd Semester Examination, December 2019 · 60 Marks (30 × 2M)',
         questions: ps2019Questions,
-      },
-    ],
-    solverPresets: [
-      {
-        id: 'ps19-p1',
-        label: 'Show Q1(a) Tree & Q9 Chi-Square Steps',
-        prompt: 'Draw the complete probability tree for Q1(a) and show all chi-square steps for Q9(a) and Q9(b).',
       },
     ],
   },

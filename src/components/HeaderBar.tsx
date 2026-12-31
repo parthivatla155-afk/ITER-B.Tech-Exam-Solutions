@@ -1,6 +1,6 @@
-import { BookOpenCheck, Columns2, FileText, PanelLeft, Sparkles } from 'lucide-react';
+import { BookOpenCheck, Columns2, FileText, PanelLeft } from 'lucide-react';
 
-export type WorkspaceViewMode = 'solutions' | 'split' | 'solver';
+export type WorkspaceViewMode = 'solutions' | 'split';
 
 interface HeaderBarProps {
   viewMode: WorkspaceViewMode;
@@ -72,19 +72,6 @@ export function HeaderBar({
             <Columns2 className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Split PDF</span>
             <span className="sm:hidden">PDF</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onChangeViewMode('solver')}
-            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded px-3 py-1.5 text-xs font-semibold transition ${
-              viewMode === 'solver'
-                ? 'bg-white text-blue-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">PDF Solver</span>
-            <span className="sm:hidden">Solve</span>
           </button>
         </nav>
       </div>

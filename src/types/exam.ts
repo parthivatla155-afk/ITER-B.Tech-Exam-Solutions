@@ -24,12 +24,6 @@ export interface ExamSection {
   questions: QuestionSolution[];
 }
 
-export interface SolverPreset {
-  id: string;
-  label: string;
-  prompt: string;
-}
-
 export interface ExamPaperMeta {
   id: string;
   filename: string;
@@ -46,5 +40,4 @@ export interface ExamPaperMeta {
   coverageSummary: string;
   duplicateNote?: string;
   sections: ExamSection[];
-  solverPresets: SolverPreset[];
 }

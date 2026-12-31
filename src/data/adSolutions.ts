@@ -1225,7 +1225,7 @@ const adSummer2025Questions: QuestionSolution[] = [
           '    }',
           '}',
           '```',
-          '- Trace: `mul_digits(2146)` $= 6 \\times 4 \\times 1 \\times 2 = \\mathbf{48}$. Complexity: $\\Theta(\\log_{10} n)$.',
+          '- Trace: `mulDigits(2146)` $= 6 \\times 4 \\times 1 \\times 2 = \\mathbf{48}$. Complexity: $\\Theta(\\log_{10} n)$.',
         ].join('\n\n'),
       },
       {
@@ -1733,18 +1733,6 @@ export const AD_PAPERS: ExamPaperMeta[] = [
         questions: adJan2025Questions,
       },
     ],
-    solverPresets: [
-      {
-        id: 'ad25-p1',
-        label: 'Full Trace of Q4(b) Prim & Q4(c) Dijkstra',
-        prompt: 'Write out step-by-step adjacency tables and priority queue states for Prim (Q4b) and Dijkstra (Q4c).',
-      },
-      {
-        id: 'ad25-p2',
-        label: 'Q9(b) Weighted Interval Memoization Table',
-        prompt: 'Show the full p(j) predecessor array, recursive call trace, and DP array M[j] for Q9(b).',
-      },
-    ],
   },
   {
     id: 'ad-jan-2024',
@@ -1766,18 +1754,6 @@ export const AD_PAPERS: ExamPaperMeta[] = [
         label: 'Complete Paper (Q1–Q10)',
         subtitle: 'End-Semester Examination, January 2024 · 60 Marks (30 × 2M)',
         questions: adJan2024Questions,
-      },
-    ],
-    solverPresets: [
-      {
-        id: 'ad24-p1',
-        label: 'Full Cache Simulation Table (Q6b–Q6c)',
-        prompt: 'Produce the complete 22-step cache table for both LIFO and Optimal Farthest-in-Future caching in Q6(b)–(c).',
-      },
-      {
-        id: 'ad24-p2',
-        label: 'Complete 0/1 Knapsack DP Table (Q10c)',
-        prompt: 'Draw the complete 5×10 DP table K[i][w] and trace back the optimal items for Q10(c).',
       },
     ],
   },
@@ -1813,18 +1789,6 @@ export const AD_PAPERS: ExamPaperMeta[] = [
         label: 'Jan 2023 (pp. 5–6)',
         subtitle: 'CSE 3131 · 60 Marks (30 × 2M)',
         questions: adJan2023Questions,
-      },
-    ],
-    solverPresets: [
-      {
-        id: 'adpack-p1',
-        label: 'Solve Aug 2025 Graph & LRU Cache (pp. 1–2)',
-        prompt: 'Provide step-by-step BFS tree (Q3b), DFS traversal (Q6a), and full LRU cache table (Q5c) from the Aug 2025 paper on pages 1–2.',
-      },
-      {
-        id: 'adpack-p2',
-        label: 'Solve Jan 2023 DAG Toposorts & Matrix Chain (pp. 5–6)',
-        prompt: 'Count all topological sorts of the DAG in Jan 2023 Q5(c) and solve Matrix Chain Multiplication in Q9(a) with the full m[i][j] DP table.',
       },
     ],
   },

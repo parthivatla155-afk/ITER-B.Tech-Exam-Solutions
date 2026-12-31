@@ -813,7 +813,8 @@ const cswSections: ExamSection[] = [
               'with open("emp.bin", "rb") as f:',
               '    while chunk := f.read(struct.calcsize(fmt)):',
               '        eid, name, sal = struct.unpack(fmt, chunk)',
-              '        print(f"{eid:<4} {name.rstrip(b\'\\x00\').decode():<10} {sal:>8.2f}")',
+              '        emp_name = name.rstrip(b\'\\x00\').decode()',
+              '        print(f"{eid:<4} {emp_name:<10} {sal:>8.2f}")',
               '```',
             ].join('\n'),
           },
@@ -2025,7 +2026,7 @@ const cswSections: ExamSection[] = [
             answerMarkdown: [
               '```python',
               'for name, members in teams.items():',
-              '    print(f"Team {name:<5}: {", ".join(members)}")',
+              '    print(f"Team {name:<5}: {\', \'.join(members)}")',
               '```',
             ].join('\n'),
           },
@@ -2628,6 +2629,8 @@ const cswSections: ExamSection[] = [
             marks: 2,
             question: 'Compute `sin(x)`, `cos(x)`, and `sqrt(x)` using NumPy universal functions.',
             answerMarkdown: [
+              'NumPy universal functions (`ufuncs`) apply element-wise across the entire array without a loop:',
+              '',
               '```python',
               's, c, r = np.sin(x), np.cos(x), np.sqrt(x)',
               '```',
@@ -2667,32 +2670,5 @@ export const CSW_PAPERS: ExamPaperMeta[] = [
     fullMarks: '5 × 60',
     coverageSummary: 'Dedicated 2-mark Python 3, Regex, File/Struct/Pickle, OOP & NumPy/Matplotlib solutions across all 150 sub-parts in Sets 1–5',
     sections: cswSections,
-    solverPresets: [
-      {
-        id: 'csw-p1',
-        label: 'Full Standalone Python Script for Set 1',
-        prompt: 'Write complete standalone, runnable Python programs with sample console output for Set 1 (pages 1–4) Q1 through Q10 covering strings, stack RPN, regex, file I/O, struct, pickle, OOP classes, and NumPy/Matplotlib.',
-      },
-      {
-        id: 'csw-p2',
-        label: 'Full Standalone Python Script for Set 2',
-        prompt: 'Write complete standalone, runnable Python programs with sample console output for Set 2 (pages 5–7) Q1 through Q10 covering password validation, functional programming (map/filter/reduce), file word counting, CSV processing, bank account OOP, and NumPy statistics/dice rolls.',
-      },
-      {
-        id: 'csw-p3',
-        label: 'Full Standalone Python Script for Set 3',
-        prompt: 'Write complete standalone, runnable Python programs with sample console output for Set 3 (pages 8–11) Q1 through Q10.',
-      },
-      {
-        id: 'csw-p4',
-        label: 'Full Standalone Python Script for Set 4',
-        prompt: 'Write complete standalone, runnable Python programs with exception handling for Set 4 (pages 12–15) Q1 through Q10.',
-      },
-      {
-        id: 'csw-p5',
-        label: 'Full Standalone Python Script for Set 5',
-        prompt: 'Write complete standalone, runnable Python programs with sample output for Set 5 (pages 16–18) Q1 through Q10.',
-      },
-    ],
   },
 ];

@@ -709,20 +709,20 @@ const imQuestions: QuestionSolution[] = [
       {
         label: '7(b)',
         marks: 2,
-        question: 'Before-trade U.S. domestic wheat price is $\\$4/\\text{kg}$ while world price is $\\$5/\\text{kg}$. Will U.S. export or import wheat?',
+        question: 'Before-trade U.S. domestic wheat price is $\\text{\\textdollar}4/\\text{kg}$ while world price is $\\text{\\textdollar}5/\\text{kg}$. Will U.S. export or import wheat?',
         answerMarkdown: [
-          '- Since domestic autarky price ($\\$4$) is **lower** than world price ($\\$5$), the U.S. holds a **comparative advantage** in wheat.',
-          '- Allowing trade raises domestic price to $\\$5$, making domestic $Q_s > Q_d$; therefore the **U.S. will EXPORT wheat**.',
+          '- Since domestic autarky price ($\\text{\\textdollar}4$) is **lower** than world price ($\\text{\\textdollar}5$), the U.S. holds a **comparative advantage** in wheat.',
+          '- Allowing trade raises domestic price to $\\text{\\textdollar}5$, making domestic $Q_s > Q_d$; therefore the **U.S. will EXPORT wheat**.',
         ].join('\n\n'),
       },
       {
         label: '7(c)',
         marks: 2,
-        question: 'U.S. crude oil: $Q_d = 1000 - 2P,\\ Q_s = 3P$. Analyse welfare effects of trade if world price is $\\$250/\\text{barrel}$.',
+        question: 'U.S. crude oil: $Q_d = 1000 - 2P,\\ Q_s = 3P$. Analyse welfare effects of trade if world price is $\\text{\\textdollar}250/\\text{barrel}$.',
         answerMarkdown: [
-          '- **Autarky:** $1000 - 2P = 3P \\implies P^* = \\$200,\\ Q^* = 600$ barrels.',
-          '- **At $P_w = \\$250 > \\$200$:** $Q_s = 750,\\ Q_d = 500 \\implies$ U.S. **exports $250$ barrels**.',
-          '- **Welfare Impact:** CS **falls** by $-(500+600)/2 \\times 50 = -\\$27,500$; PS **rises** by $+(600+750)/2 \\times 50 = +\\$33,750 \\implies$ **Net Gain in Total Surplus $= \\frac{1}{2}(250)(50) = \\mathbf{+\\$6,250}$**.',
+          '- **Autarky:** $1000 - 2P = 3P \\implies P^* = \\text{\\textdollar}200,\\ Q^* = 600$ barrels.',
+          '- **At $P_w = \\text{\\textdollar}250 > \\text{\\textdollar}200$:** $Q_s = 750,\\ Q_d = 500 \\implies$ U.S. **exports $250$ barrels**.',
+          '- **Welfare Impact:** CS **falls** by $-(500+600)/2 \\times 50 = -\\text{\\textdollar}27,500$; PS **rises** by $+(600+750)/2 \\times 50 = +\\text{\\textdollar}33,750 \\implies$ **Net Gain in Total Surplus $= \\frac{1}{2}(250)(50) = \\mathbf{+\\text{\\textdollar}6,250}$**.',
         ].join('\n\n'),
       },
     ],
@@ -866,18 +866,6 @@ export const IES_IM_PAPERS: ExamPaperMeta[] = [
         questions: iesQuestions,
       },
     ],
-    solverPresets: [
-      {
-        id: 'ies-p1',
-        label: 'Expand All Theory Answers (Q1–Q4, Q7, Q9–Q10)',
-        prompt: 'Write comprehensive exam-ready 2-mark point-wise answers for every theory question in CHM2041.',
-      },
-      {
-        id: 'ies-p2',
-        label: 'Re-Verify All 4 Numericals (Q5b, Q6c, Q7c, Q8c)',
-        prompt: 'Show full unit conversions and step-by-step calculations for Q5(b) WTP dosing, Q6(c) baghouse, Q7(c) dB summation, and Q8(c) sanitary landfill.',
-      },
-    ],
   },
   {
     id: 'im-jan-2025',
@@ -899,13 +887,6 @@ export const IES_IM_PAPERS: ExamPaperMeta[] = [
         label: 'Complete Paper (Q1–Q10 · All 30 Parts)',
         subtitle: 'End-Semester Examination, January 2025 · 60 Marks (30 × 2M)',
         questions: imQuestions,
-      },
-    ],
-    solverPresets: [
-      {
-        id: 'im-p1',
-        label: 'Full Diagrams & Step-by-Step Welfare Proofs',
-        prompt: 'Provide clear ASCII supply/demand graphs and step-by-step algebraic proofs for Q3 (Ice Cream), Q5 (Min Wage), Q6 (Coffee Tax), and Q7 (Crude Oil Trade).',
       },
     ],
   },

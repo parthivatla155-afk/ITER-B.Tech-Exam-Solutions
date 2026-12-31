@@ -907,8 +907,20 @@ const dldJan2025Questions: QuestionSolution[] = [
         marks: 2,
         question: 'Implement $X=AB\'D+A\'C\'+BC+C\'D\',\\ Y=A\'C\'+AC+C\'D\',\\ Z=CD+A\'C\'+AB\'$ using a PLA.',
         answerMarkdown: [
-          '- Same 7 shared product terms as Jan-2026 Q7(a): $A\'C\'$ (shared by $X,Y,Z$), $C\'D\'$ (shared by $X,Y$), $AB\'D, BC$ (for $X$), $AC$ (for $Y$), and $CD, AB\'$ (for $Z$).',
-        ].join('\n\n'),
+          'List unique product terms shared across outputs $X,Y,Z$:',
+          '',
+          '| Product Term | $A$ | $B$ | $C$ | $D$ | $X$ | $Y$ | $Z$ |',
+          '|---|---|---|---|---|---|---|---|',
+          '| $P_1 = A\'C\'$ | 0 | – | 0 | – | 1 | 1 | 1 |',
+          '| $P_2 = C\'D\'$ | – | – | 0 | 0 | 1 | 1 | – |',
+          '| $P_3 = AB\'D$ | 1 | 0 | – | 1 | 1 | – | – |',
+          '| $P_4 = BC$ | – | 1 | 1 | – | 1 | – | – |',
+          '| $P_5 = AC$ | 1 | – | 1 | – | – | 1 | – |',
+          '| $P_6 = CD$ | – | – | 1 | 1 | – | – | 1 |',
+          '| $P_7 = AB\'$ | 1 | 0 | – | – | – | – | 1 |',
+          '',
+          'Note: Only 7 AND terms are required for the programmable AND + programmable OR planes (all 3 functions share $A\'C\'$; $X,Y$ share $C\'D\'$).',
+        ].join('\n'),
       },
       {
         label: '7(c)',
@@ -2602,7 +2614,7 @@ const dldPyq24to18Sections: ExamSection[] = [
             marks: 2,
             question: 'Derive the minimized T Flip-Flop input equations.',
             answerMarkdown:
-              '- $T_0 = 1$, $\\ T_1 = Q_0$, $\\ T_2 = Q_1 Q_0$.',
+              '- From the 3-variable K-maps of the excitation table ($T_i = Q_i \\oplus Q_i^+$):\n  - $T_0$ is $1$ for all 8 states $\\implies \\mathbf{T_0 = 1}$.\n  - $T_1 = \\sum m(1,3,5,7)$ groups into $\\mathbf{T_1 = Q_0}$.\n  - $T_2 = \\sum m(3,7)$ groups into $\\mathbf{T_2 = Q_1 Q_0}$.',
           },
           {
             label: '10(c)',
@@ -3480,7 +3492,7 @@ const dld2018Questions: ExamSection[] = [
             marks: 2,
             question: 'Find the dual of $F = XY\' + (Y+Z)(X+Z\')$.',
             answerMarkdown:
-              '- Interchange `+` and `·`: **$F^D = (X + Y\')(YZ + XZ\')$**.',
+              '- To form the dual, swap AND (`·`) with OR (`+`) and swap constants $0 \\leftrightarrow 1$ while keeping literals unchanged and preserving precedence:\n  - $XY\' \\to (X + Y\')$, $(Y+Z)(X+Z\') \\to YZ + XZ\'$.\n- Therefore, **$F^D = (X + Y\')(YZ + XZ\')$**.',
           },
           {
             label: '3(c)',
@@ -3683,7 +3695,7 @@ const dld2018Questions: ExamSection[] = [
         number: 'P5–P11',
         title: 'Base Equations, BCD/XS-3, Postulate Proofs & Hex Complement',
         topic: 'Assignment Number Systems & Boolean Proofs',
-        totalMarks: 14,
+        totalMarks: 16,
         parts: [
           {
             label: 'P5',
@@ -3741,7 +3753,7 @@ const dld2018Questions: ExamSection[] = [
         number: 'P11–P15',
         title: 'Gate Circuit Analysis (F, G, H), Algebra & K-Map Simplifications',
         topic: 'Assignment Logic Circuits & K-Maps',
-        totalMarks: 18,
+        totalMarks: 20,
         parts: [
           {
             label: 'P11(F,G,H)',
@@ -3851,23 +3863,6 @@ export const DLD_PAPERS: ExamPaperMeta[] = [
         questions: dldJan2026Questions,
       },
     ],
-    solverPresets: [
-      {
-        id: 'dld26-p1',
-        label: 'Verify 5(b) PI Chart & 5(c) MEV',
-        prompt: 'Re-verify the Prime Implicant Table in Q5(b) and the Map-Entered Variable (MEV) solution in Q5(c) step by step.',
-      },
-      {
-        id: 'dld26-p2',
-        label: 'Draw Q7(c) LFSR & Q8 Timing Diagrams',
-        prompt: 'Provide the ASCII timing diagrams and full state transition diagrams for Q7(c) LFSR and Q8(b) 3-bit ripple down counter.',
-      },
-      {
-        id: 'dld26-p3',
-        label: 'Full 80386 ASM Walkthrough (Q9–Q10)',
-        prompt: 'Explain Q9 and Q10 80386 registers, flag status bit-by-bit, and complete assembly programs with sample dry runs.',
-      },
-    ],
   },
   {
     id: 'dld-jan-2025',
@@ -3889,18 +3884,6 @@ export const DLD_PAPERS: ExamPaperMeta[] = [
         label: 'Complete Paper (Q1–Q10)',
         subtitle: 'End-Semester Examination, January 2025 · 60 Marks',
         questions: dldJan2025Questions,
-      },
-    ],
-    solverPresets: [
-      {
-        id: 'dld25-p1',
-        label: 'Solve Q3(b) 11-Row PI Table in Full',
-        prompt: 'Inspect the scanned Prime Implicant table in Q3(b) closely and trace every minterm column and essential PI step by step.',
-      },
-      {
-        id: 'dld25-p2',
-        label: 'Trace Q8(c) SR-FF Waveform & Q10(a)',
-        prompt: 'Verify the exact falling clock edges in the Q8(c) timing diagram and trace the Q10(a) positive-edge ripple counter.',
       },
     ],
   },
@@ -3927,18 +3910,6 @@ export const DLD_PAPERS: ExamPaperMeta[] = [
         questions: dldJan2025Questions,
       },
     ],
-    solverPresets: [
-      {
-        id: 'dld25a-p1',
-        label: 'Inspect Q1(c) & Q9(b) Circuit Scans',
-        prompt: 'Examine the gate diagram in Q1(c) and the JK flip-flop circuit in Q9(b) on this clean scan and derive their outputs.',
-      },
-      {
-        id: 'dld25a-p2',
-        label: 'Full VHDL Code Walkthrough (Q5c, Q6c, Q10c)',
-        prompt: 'Review and explain every VHDL entity and architecture solution across Q5(c), Q6(c), and Q10(c).',
-      },
-    ],
   },
   {
     id: 'dld-jan-2023',
@@ -3962,18 +3933,6 @@ export const DLD_PAPERS: ExamPaperMeta[] = [
         questions: dldJan2023Questions,
       },
     ],
-    solverPresets: [
-      {
-        id: 'dld23-p1',
-        label: 'Verify All Dots in Q10(c) PLA Diagram',
-        prompt: 'Read every programmed fuse dot carefully in Q10(c) on page 4 and write out the full PLA truth table and simplified output.',
-      },
-      {
-        id: 'dld23-p2',
-        label: 'Solve Q5–Q8 Combinational & VHDL Problems',
-        prompt: 'Provide full step-by-step solutions for Q5, Q6, Q7, and Q8 in this January 2023 paper.',
-      },
-    ],
   },
   {
     id: 'dld-pyq-2024-2018',
@@ -3990,23 +3949,6 @@ export const DLD_PAPERS: ExamPaperMeta[] = [
     fullMarks: '5 × 60',
     coverageSummary: 'Complete 2-mark sub-part solutions for all 5 End-Sem papers (Jan 2024, Jan 2023, Dec 2019, Apr 2019 & Nov 2018)',
     sections: dldPyq24to18Sections,
-    solverPresets: [
-      {
-        id: 'dldpyq-p1',
-        label: 'Solve Jan 2024 Q5–Q8 Step-by-Step',
-        prompt: 'Write full truth tables, K-maps, and logic diagrams for Jan 2024 Q5 (XS-3 to BCD), Q6 (Binary to Gray), Q7 (Full Adder), and Q8 (Priority Encoder D0>D1>D2>D3).',
-      },
-      {
-        id: 'dldpyq-p2',
-        label: 'Solve Dec 2019 Q5–Q10 (pp. 9–11)',
-        prompt: 'Provide complete step-by-step solutions for Dec 2019 (pages 9–11) Q5 (+2/-3 circuit) through Q10 (DRAM & Hamming code).',
-      },
-      {
-        id: 'dldpyq-p3',
-        label: 'Solve Apr 2019 & Nov 2018 Circuit Diagrams',
-        prompt: 'Inspect the logic circuit diagrams on page 13 (Apr 2019 Q3) and page 16 (Nov 2018 Q10) and solve them completely.',
-      },
-    ],
   },
   {
     id: 'dld-pyqs-2018',
@@ -4023,17 +3965,5 @@ export const DLD_PAPERS: ExamPaperMeta[] = [
     fullMarks: '60 / 30 / Assign',
     coverageSummary: 'Complete 2-mark solutions for Summer Jun 2018 (Q1–Q10), Mid-Sem Oct 2018 (Q1–Q5), Mid-Sem Sep 2019 (Q1–Q5) & Assignment 1 (P1–P20)',
     sections: dld2018Questions,
-    solverPresets: [
-      {
-        id: 'dld18-p1',
-        label: 'Solve Assignment 1 P11–P20 (pp. 27–29)',
-        prompt: 'Solve all questions in Assignment 1 (pages 27–29), including all three circuit diagrams F, G, H in problem 11 and K-maps in 14–16.',
-      },
-      {
-        id: 'dld18-p2',
-        label: 'Full MOD-6 Sync Down Counter (June 2018 Q10)',
-        prompt: 'Write the complete state table, T-FF excitation K-maps, and minimized equations for the MOD-6 synchronous down counter in Summer Quarter June 2018 Q10.',
-      },
-    ],
   },
 ];
