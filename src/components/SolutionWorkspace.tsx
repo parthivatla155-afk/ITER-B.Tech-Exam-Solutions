@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { ExamPaperMeta } from '../types/exam';
 import { MarkdownMath } from './MarkdownMath';
+import { SolutionDiagram } from './DiagramRenderer';
 import { WorkspaceViewMode } from './HeaderBar';
 
 interface CachedSolutionItem {
@@ -374,6 +375,7 @@ export function SolutionWorkspace({
                   {open && (
                     <div className="mt-3 rounded-md border border-slate-200 bg-slate-50/70 px-4 py-3">
                       <MarkdownMath content={part.answerMarkdown} />
+                      <SolutionDiagram questionId={question.id} partLabel={part.label} />
                     </div>
                   )}
                 </div>

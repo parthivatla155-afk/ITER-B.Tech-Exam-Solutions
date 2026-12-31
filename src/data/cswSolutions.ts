@@ -577,7 +577,7 @@ const cswSections: ExamSection[] = [
           {
             label: '10(c)',
             marks: 2,
-            question: 'Plot `y1 = x³ - 4x² + x` and `y2 = -x² + 3x + 2` over Q10(a) `x` using Matplotlib with distinct colors, title, axis labels, and legend.',
+            question: 'Plot $y_1 = x^3 - 4x^2 + x$ and $y_2 = -x^2 + 3x + 2$ over Q10(a) `x` using Matplotlib with distinct colors, title, axis labels, and legend.',
             answerMarkdown: [
               '```python',
               'import matplotlib.pyplot as plt',

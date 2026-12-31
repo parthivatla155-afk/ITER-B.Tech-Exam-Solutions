@@ -55,9 +55,51 @@ function CodeBlock({
   );
 }
 
+function isTableRowLine(line: string): boolean {
+  const trimmed = line.trim();
+  return trimmed.startsWith('|') && trimmed.endsWith('|') && trimmed.length >= 3;
+}
+
+function normalizeMarkdownTables(markdown: string): string {
+  const lines = markdown.split('\n');
+  const out: string[] = [];
+  let inCodeFence = false;
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    if (/^\s*```/.test(line)) {
+      inCodeFence = !inCodeFence;
+      out.push(line);
+      continue;
+    }
+
+    if (!inCodeFence && line.trim() === '') {
+      let prevIdx = out.length - 1;
+      while (prevIdx >= 0 && out[prevIdx].trim() === '') prevIdx -= 1;
+
+      let nextIdx = i + 1;
+      while (nextIdx < lines.length && lines[nextIdx].trim() === '') nextIdx += 1;
+
+      if (
+        prevIdx >= 0 &&
+        nextIdx < lines.length &&
+        isTableRowLine(out[prevIdx]) &&
+        isTableRowLine(lines[nextIdx])
+      ) {
+        continue;
+      }
+    }
+
+    out.push(line);
+  }
+
+  return out.join('\n');
+}
+
 export function MarkdownMath({ content, className = '', inline = false }: MarkdownMathProps) {
   const Wrapper = inline ? 'span' : 'div';
   const wrapperClass = inline ? className : `exam-prose ${className}`;
+  const normalizedContent = inline ? content : normalizeMarkdownTables(content);
 
   return (
     <Wrapper className={wrapperClass}>
@@ -67,6 +109,13 @@ export function MarkdownMath({ content, className = '', inline = false }: Markdo
         components={{
           p({ children }) {
             return inline ? <>{children}</> : <p>{children}</p>;
+          },
+          table({ children, ...rest }) {
+            return (
+              <div className="my-3 overflow-x-auto">
+                <table {...rest}>{children}</table>
+              </div>
+            );
           },
           code(props) {
             const { className: codeClassName, children, ...rest } = props;
@@ -86,7 +135,7 @@ export function MarkdownMath({ content, className = '', inline = false }: Markdo
           },
         }}
       >
-        {content}
+        {normalizedContent}
       </ReactMarkdown>
     </Wrapper>
   );

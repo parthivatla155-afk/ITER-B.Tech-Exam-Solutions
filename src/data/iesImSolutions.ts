@@ -60,8 +60,9 @@ const iesQuestions: QuestionSolution[] = [
           '|---|---|---|',
           '| **Replenishment** | Continuously replenished naturally on human timescales | Finite stock formed over millions of years; exhaustible |',
           '| **Environmental Impact** | Minimal GHG emissions during operation | High $\\text{CO}_2$, $\\text{SO}_x$, $\\text{NO}_x$, and ash pollution |',
+          '',
           '- **Renewable Examples:** Solar (PV & thermal), Wind, Hydroelectric, Biomass/Biogas, Geothermal, Tidal & Wave energy.',
-        ].join('\n\n'),
+        ].join('\n'),
       },
       {
         label: '2(b)',

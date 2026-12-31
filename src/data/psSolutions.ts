@@ -754,7 +754,7 @@ export const PS_PAPERS: ExamPaperMeta[] = [
       {
         id: 'ps25-p1',
         label: 'Full Summation Table for Q10 Regression',
-        prompt: 'Show the complete row-by-row table of x, y, x^2, y^2, xy and normal equations for Q10.',
+        prompt: 'Show the complete row-by-row table of $x, y, x^2, y^2, xy$ and normal equations for Q10.',
       },
       {
         id: 'ps25-p2',

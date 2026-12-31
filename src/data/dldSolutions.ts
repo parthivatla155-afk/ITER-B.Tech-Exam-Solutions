@@ -205,8 +205,10 @@ const dldJan2026Questions: QuestionSolution[] = [
         question: 'Design a Full Subtractor using minimum number of basic gates.',
         answerMarkdown: [
           'For inputs $X$ (minuend), $Y$ (subtrahend), $B_{\\text{in}}$ (borrow-in):',
+          '',
           '- **Difference:** $D = X \\oplus Y \\oplus B_{\\text{in}}$',
           '- **Borrow-out:** $B_{\\text{out}} = X\'Y + (X \\oplus Y)\' B_{\\text{in}}$',
+          '',
           '| $X$ | $Y$ | $B_{\\text{in}}$ | $D$ | $B_{\\text{out}}$ |',
           '|---|---|---|---|---|',
           '| 0 | 0 | 0 | 0 | 0 |',
@@ -217,8 +219,9 @@ const dldJan2026Questions: QuestionSolution[] = [
           '| 1 | 0 | 1 | 0 | 0 |',
           '| 1 | 1 | 0 | 0 | 0 |',
           '| 1 | 1 | 1 | 1 | 1 |',
+          '',
           '- Using **2 half-subtractors + 1 OR gate** (2 XOR, 2 NOT, 2 AND, 1 OR = 7 basic gates, or 9 NAND gates).',
-        ].join('\n\n'),
+        ].join('\n'),
       },
     ],
   },
@@ -241,10 +244,12 @@ const dldJan2026Questions: QuestionSolution[] = [
           '| 1 | $m_2$ | $010$ | $(2,6): -10$ | $P_3 = BC\'$ |',
           '| 2 | $m_6$ | $110$ | $(6,7): 11-$ | $P_4 = AB$ (EPI) |',
           '| 3 | $m_7$ | $111$ | — | — |',
+          '',
           '- $m_1$ is covered solely by $A\'B\'$ (EPI); $m_7$ is covered solely by $AB$ (EPI).',
           '- Remaining minterm $m_2$ requires either $A\'C\'$ or $BC\'$.',
+          '',
           '$$F = A\'B\' + AB + A\'C\' \\quad (\\text{or } A\'B\' + AB + BC\')$$',
-        ].join('\n\n'),
+        ].join('\n'),
       },
       {
         label: '5(b)',
@@ -320,6 +325,7 @@ const dldJan2026Questions: QuestionSolution[] = [
           '  - $f_2 = ab\' + c = \\sum m(1,3,4,5,7)$',
           '  - $f_3 = (a+b)(b+c\') = b + ac\' = \\sum m(2,3,4,6,7)$',
           '- **ROM Size:** $2^3 \\times 3 = 8 \\times 3$-bit ROM (3 address lines $a,b,c$; 3 data outputs $f_1,f_2,f_3$).',
+          '',
           '| Address ($a\\ b\\ c$) | $f_1$ | $f_2$ | $f_3$ |',
           '|---|---|---|---|',
           '| 000 ($m_0$) | 1 | 0 | 0 |',
@@ -330,7 +336,7 @@ const dldJan2026Questions: QuestionSolution[] = [
           '| 101 ($m_5$) | 1 | 1 | 0 |',
           '| 110 ($m_6$) | 0 | 0 | 1 |',
           '| 111 ($m_7$) | 1 | 1 | 1 |',
-        ].join('\n\n'),
+        ].join('\n'),
       },
     ],
   },
@@ -347,6 +353,7 @@ const dldJan2026Questions: QuestionSolution[] = [
         question: 'Implement $X=AB\'D+A\'C\'+BC+C\'D\',\\ Y=A\'C\'+AC+C\'D\',\\ Z=CD+A\'C\'+AB\'$ using a PLA.',
         answerMarkdown: [
           'List unique product terms shared across outputs $X,Y,Z$:',
+          '',
           '| Product Term | $A$ | $B$ | $C$ | $D$ | $X$ | $Y$ | $Z$ |',
           '|---|---|---|---|---|---|---|---|',
           '| $P_1 = A\'C\'$ | 0 | – | 0 | – | 1 | 1 | 1 |',
@@ -356,8 +363,9 @@ const dldJan2026Questions: QuestionSolution[] = [
           '| $P_5 = AC$ | 1 | – | 1 | – | – | 1 | – |',
           '| $P_6 = CD$ | – | – | 1 | 1 | – | – | 1 |',
           '| $P_7 = AB\'$ | 1 | 0 | – | – | – | – | 1 |',
+          '',
           'Note: Only 7 AND terms are required for the programmable AND + programmable OR planes (all 3 functions share $A\'C\'$, $X,Y$ share $C\'D\'$).',
-        ].join('\n\n'),
+        ].join('\n'),
       },
       {
         label: '7(b)',
@@ -379,13 +387,15 @@ const dldJan2026Questions: QuestionSolution[] = [
         question: 'For the 3-bit shift register ($D_2 = Y_1 \\oplus Y_0,\\ D_1 = Y_2,\\ D_0 = Y_1$) initialized to $Y_2Y_1Y_0 = 111$, find the next 3 states.',
         answerMarkdown: [
           'Next-state equations: $Y_2^+ = Y_1 \\oplus Y_0,\\quad Y_1^+ = Y_2,\\quad Y_0^+ = Y_1$.',
+          '',
           '| Clock | $Y_2\\ Y_1\\ Y_0$ | $D_2 = Y_1 \\oplus Y_0$ | $D_1 = Y_2$ | $D_0 = Y_1$ | Next State $Y_2^+Y_1^+Y_0^+$ |',
           '|---|---|---|---|---|---|',
           '| Init | `1 1 1` | $1 \\oplus 1 = 0$ | $1$ | $1$ | **`0 1 1`** |',
           '| Pulse 1 | `0 1 1` | $1 \\oplus 1 = 0$ | $0$ | $1$ | **`0 0 1`** |',
           '| Pulse 2 | `0 0 1` | $0 \\oplus 1 = 1$ | $0$ | $0$ | **`1 0 0`** |',
+          '',
           '**Next 3 states:** **`011` $\\to$ `001` $\\to$ `100`**.',
-        ].join('\n\n'),
+        ].join('\n'),
       },
     ],
   },
@@ -402,14 +412,16 @@ const dldJan2026Questions: QuestionSolution[] = [
         question: 'Design a 2-bit synchronous up counter using D flip-flops.',
         answerMarkdown: [
           'States $Q_1 Q_0$: $00 \\to 01 \\to 10 \\to 11 \\to 00$. Since $D = Q^+$:',
+          '',
           '| $Q_1$ | $Q_0$ | $Q_1^+$ | $Q_0^+$ | $D_1$ | $D_0$ |',
           '|---|---|---|---|---|---|',
           '| 0 | 0 | 0 | 1 | 0 | 1 |',
           '| 0 | 1 | 1 | 0 | 1 | 0 |',
           '| 1 | 0 | 1 | 1 | 1 | 1 |',
           '| 1 | 1 | 0 | 0 | 0 | 0 |',
+          '',
           '- **Boolean Equations:** $D_0 = Q_0\'$, $D_1 = Q_1 \\oplus Q_0$. Connect a common `CLK` to both D flip-flops.',
-        ].join('\n\n'),
+        ].join('\n'),
       },
       {
         label: '8(b)',
@@ -417,8 +429,8 @@ const dldJan2026Questions: QuestionSolution[] = [
         question: 'Design a 3-bit asynchronous down counter using T flip-flops and draw its timing diagram.',
         answerMarkdown: [
           '- Tie all $T_0 = T_1 = T_2 = 1$ (toggle mode).',
-          '- Using **positive-edge triggered** T FFs: feed external `CLK` to `CLK_0`, feed $Q_0$ to `CLK_1`, and $Q_1$ to `CLK_2`.',
-          '- (Equivalently, with negative-edge FFs, feed $Q_0\'$ to `CLK_1` and $Q_1\'$ to `CLK_2`.)',
+          '- Using **positive-edge triggered** T FFs: feed external `CLK` to $\\text{CLK}_0$, feed $Q_0$ to $\\text{CLK}_1$, and $Q_1$ to $\\text{CLK}_2$.',
+          '- (Equivalently, with negative-edge FFs, feed $Q_0\'$ to $\\text{CLK}_1$ and $Q_1\'$ to $\\text{CLK}_2$.)',
           '- **Count sequence:** $111 \\to 110 \\to 101 \\to 100 \\to 011 \\to 010 \\to 001 \\to 000 \\to 111$ ($f_{Q_2} = f_{\\text{CLK}}/8$).',
         ].join('\n\n'),
       },
@@ -471,7 +483,7 @@ const dldJan2026Questions: QuestionSolution[] = [
         marks: 2,
         question: 'Trace `MOV AL, 0F8H; MOV BL, 08H; ADD AL, BL; HLT` and find `AL` and flags.',
         answerMarkdown: [
-          '- `AL = 0F8H = 1111 1000_2` ($248_{10}$), `BL = 08H = 0000 1000_2` ($8_{10}$).',
+          '- `AL = 0F8H` $= (1111\\ 1000)_2$ ($248_{10}$), `BL = 08H` $= (0000\\ 1000)_2$ ($8_{10}$).',
           '- Binary addition: $1111\\ 1000_2 + 0000\\ 1000_2 = 1\\ 0000\\ 0000_2$.',
           '- **Result:** **`AL = 00H`**, **`CF = 1`** (carry out of bit 7), **`ZF = 1`** (8-bit result is zero), **`AF = 1`** (carry from bit 3 to bit 4), **`PF = 1`** (even parity), **`SF = 0`**, **`OF = 0`** ($-8 + 8 = 0$).',
         ].join('\n\n'),
@@ -761,6 +773,7 @@ const dldJan2025Questions: QuestionSolution[] = [
           '- Only alternating patterns `010` ($m_2$) and `101` ($m_5$) have **no** consecutive equal bits.',
           '- Thus $Z(A,B,C) = \\sum m(0, 1, 3, 4, 6, 7) = \\prod M(2, 5)$.',
           '- Simplified SOP: $Z = A\'B\' + AB + BC + B\'C\'$? Actually minimal SOP is **$Z = A\'B\' + BC + AC\'$** or **$A\'C\' + AB + B\'C$** (3 product terms!). Let’s verify $A\'B\' + BC + AC\'$: covers $\\{0,1\\} \\cup \\{3,7\\} \\cup \\{4,6\\} = \\{0,1,3,4,6,7\\}$. Exact!',
+          '',
           '| $A$ | $B$ | $C$ | $Z$ |',
           '|---|---|---|---|',
           '| 0 | 0 | 0 | 1 |',
@@ -771,7 +784,7 @@ const dldJan2025Questions: QuestionSolution[] = [
           '| 1 | 0 | 1 | 0 |',
           '| 1 | 1 | 0 | 1 |',
           '| 1 | 1 | 1 | 1 |',
-        ].join('\n\n'),
+        ].join('\n'),
       },
       {
         label: '5(b)',
@@ -882,11 +895,12 @@ const dldJan2025Questions: QuestionSolution[] = [
         question: 'Implement $f_1(a,b,c)=\\sum m(0,1,5,7)$ and $f_2(a,b,c)=ab\'+c$ using a ROM.',
         answerMarkdown: [
           '- $f_2 = \\sum m(1,3,4,5,7)$. Size required: $8 \\times 2$-bit ROM.',
+          '',
           '| Address ($abc$) | $000$ | $001$ | $010$ | $011$ | $100$ | $101$ | $110$ | $111$ |',
           '|---|---|---|---|---|---|---|---|---|',
           '| $f_1$ | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 1 |',
           '| $f_2$ | 0 | 1 | 0 | 1 | 1 | 1 | 0 | 1 |',
-        ].join('\n\n'),
+        ].join('\n'),
       },
       {
         label: '7(b)',
@@ -922,6 +936,7 @@ const dldJan2025Questions: QuestionSolution[] = [
         question: 'Design a NAND gated SR latch and write its truth table.',
         answerMarkdown: [
           '- Input NAND gates compute $S\'_{\\text{int}} = (S\\cdot E)\'$ and $R\'_{\\text{int}} = (R\\cdot E)\'$, feeding a cross-coupled active-low NAND latch.',
+          '',
           '| $E$ | $S$ | $R$ | $Q(t+1)$ | State |',
           '|---|---|---|---|---|',
           '| 0 | X | X | $Q(t)$ | Hold |',
@@ -929,7 +944,7 @@ const dldJan2025Questions: QuestionSolution[] = [
           '| 1 | 0 | 1 | $0$ | Reset |',
           '| 1 | 1 | 0 | $1$ | Set |',
           '| 1 | 1 | 1 | Invalid | Forbidden ($Q=Q\'=1$) |',
-        ].join('\n\n'),
+        ].join('\n'),
       },
       {
         label: '8(b)',
@@ -942,8 +957,9 @@ const dldJan2025Questions: QuestionSolution[] = [
           '| 0 | 1 | 1 | No change |',
           '| 1 | 0 | 1 | Toggle |',
           '| 1 | 1 | 0 | Toggle |',
+          '',
           '- **Characteristic Equation:** $Q(t+1) = T \\oplus Q(t) = T Q\'(t) + T\' Q(t)$.',
-        ].join('\n\n'),
+        ].join('\n'),
       },
       {
         label: '8(c)',
@@ -986,6 +1002,7 @@ const dldJan2025Questions: QuestionSolution[] = [
         question: 'For the coupled JK circuit ($J_1=Q_2\', K_1=Q_2, J_2=Q_1, K_2=Q_1\'$) starting at $Q_1=Q_2=0$, find the sequence at $Q_1$ over 6 clocks.',
         answerMarkdown: [
           'Notice $K_1=J_1\'$ and $K_2=J_2\'$, so each JK behaves as a D flip-flop: $Q_1^+ = Q_2\'$, $Q_2^+ = Q_1$.',
+          '',
           '| Clock | Present $(Q_1, Q_2)$ | $J_1,K_1$ | $J_2,K_2$ | Next $(Q_1^+, Q_2^+)$ | $Q_1$ Output |',
           '|---|---|---|---|---|---|',
           '| 1 | $(0,0)$ | $(1,0)$ | $(0,1)$ | $(1,0)$ | **1** |',
@@ -994,8 +1011,9 @@ const dldJan2025Questions: QuestionSolution[] = [
           '| 4 | $(0,1)$ | $(0,1)$ | $(0,1)$ | $(0,0)$ | **0** |',
           '| 5 | $(0,0)$ | $(1,0)$ | $(0,1)$ | $(1,0)$ | **1** |',
           '| 6 | $(1,0)$ | $(1,0)$ | $(1,0)$ | $(1,1)$ | **1** |',
+          '',
           'Sequence observed at $Q_1$: **`1, 1, 0, 0, 1, 1`** (2-bit Johnson/twisted ring counter).',
-        ].join('\n\n'),
+        ].join('\n'),
       },
       {
         label: '9(c)',
@@ -1009,12 +1027,15 @@ const dldJan2025Questions: QuestionSolution[] = [
           '| 010 | 011 | 0 | 1 | 1 |',
           '| 011 | 100 | 1 | 0 | 0 |',
           '| 100 | 000 | 0 | 0 | 0 |',
-          '| 101–111 | XXX | X | X | X |',
+          '| 101 | XXX | X | X | X |',
+          '| 110 | XXX | X | X | X |',
+          '| 111 | XXX | X | X | X |',
+          '',
           '- **Simplified Equations (using don’t-cares 5,6,7):**',
           '  - $D_2 = Q_1 Q_0$',
           '  - $D_1 = Q_1 \\oplus Q_0$',
           '  - $D_0 = Q_2\' Q_0\'$',
-        ].join('\n\n'),
+        ].join('\n'),
       },
     ],
   },
@@ -1041,7 +1062,7 @@ const dldJan2025Questions: QuestionSolution[] = [
         question: 'Design a 2-bit asynchronous up counter and draw its timing diagram.',
         answerMarkdown: [
           '- Use 2 **negative-edge** T (or JK with $J=K=1$) flip-flops.',
-          '- Feed `CLK` to FF0 (`Q_0`); connect $Q_0$ to the negative-edge clock of FF1 (`Q_1`).',
+          '- Feed `CLK` to $\\text{FF}_0$ ($Q_0$); connect $Q_0$ to the negative-edge clock of $\\text{FF}_1$ ($Q_1$).',
           '- Count sequence: `00 -> 01 -> 10 -> 11 -> 00` ($f_{Q_0}=f_{\\text{CLK}}/2,\\ f_{Q_1}=f_{\\text{CLK}}/4$).',
         ].join('\n\n'),
       },
@@ -1142,8 +1163,9 @@ const dldJan2023Questions: QuestionSolution[] = [
           '| 1 | 0 | 1 | 1 | **0** | **0** |',
           '| 1 | 1 | 0 | 1 | **0** | **0** |',
           '| 1 | 1 | 1 | 1 | **0** | **0** |',
+          '',
           'Columns $(x+y+z)\'$ and $x\'y\'z\'$ are identical for all 8 combinations.',
-        ].join('\n\n'),
+        ].join('\n'),
       },
       {
         label: '2(b)',
@@ -1204,7 +1226,7 @@ const dldJan2023Questions: QuestionSolution[] = [
           '| 1 | 0 | 1 | 1 | 0 | 1 | 0 | **0** |',
           '| 1 | 1 | 0 | 1 | 0 | 1 | 0 | **0** |',
           '| 1 | 1 | 1 | 1 | 1 | 1 | 0 | **1** |',
-        ].join('\n\n'),
+        ].join('\n'),
       },
       {
         label: '3(c)',
@@ -1247,7 +1269,7 @@ const dldJan2023Questions: QuestionSolution[] = [
           '| `0101` (5) | `1000` (8) | `1101` (13) | `XXXX` |',
           '| `0110` (6) | `1001` (9) | `1110` (14) | `XXXX` |',
           '| `0111` (7) | `1010` (10) | `1111` (15) | `XXXX` |',
-        ].join('\n\n'),
+        ].join('\n'),
       },
       {
         label: '4(b)',
@@ -1277,8 +1299,9 @@ const dldJan2023Questions: QuestionSolution[] = [
           '| $Y$ | $CD$ | — | — | 1 | 1 |',
           '| $Y$ | $C\'D\'$ | — | — | 0 | 0 |',
           '| $Z$ | $D\'$ | — | — | — | 0 |',
+          '',
           'Wire 4 fixed 3-input OR gates at outputs $W, X, Y, Z$ (with $1$-term $Z$ using unused inputs tied to `0`).',
-        ].join('\n\n'),
+        ].join('\n'),
       },
     ],
   },
@@ -1304,7 +1327,7 @@ const dldJan2023Questions: QuestionSolution[] = [
           '| `01` | `01` | `010` | `11` | `01` | `100` |',
           '| `01` | `10` | `011` | `11` | `10` | `101` |',
           '| `01` | `11` | `100` | `11` | `11` | `110` |',
-        ].join('\n\n'),
+        ].join('\n'),
       },
       {
         label: '5(b)',
@@ -1400,7 +1423,7 @@ const dldJan2023Questions: QuestionSolution[] = [
           '| 1 | 0 | 1 | 0 | 1 |',
           '| 1 | 1 | 0 | 0 | 1 |',
           '| 1 | 1 | 1 | 1 | 1 |',
-        ].join('\n\n'),
+        ].join('\n'),
       },
       {
         label: '7(b)',
@@ -1465,7 +1488,7 @@ const dldJan2023Questions: QuestionSolution[] = [
         answerMarkdown: [
           '- Tie all toggle inputs high: $T_0 = T_1 = T_2 = 1$.',
           '- Apply external clock to `CLK` of LSB FF ($Q_0$).',
-          '- Since FFs are **positive-edge triggered**, connect **$Q_0$** directly to `CLK` of FF1 ($Q_1$) and **$Q_1$** directly to `CLK` of FF2 ($Q_2$) — toggling higher bits on $0 \\to 1$ transitions yields `111 -> 110 -> ... -> 000`.',
+          '- Since FFs are **positive-edge triggered**, connect **$Q_0$** directly to `CLK` of $\\text{FF}_1$ ($Q_1$) and **$Q_1$** directly to `CLK` of $\\text{FF}_2$ ($Q_2$) — toggling higher bits on $0 \\to 1$ transitions yields `111 -> 110 -> ... -> 000`.',
         ].join('\n\n'),
       },
     ],
@@ -1483,6 +1506,7 @@ const dldJan2023Questions: QuestionSolution[] = [
         question: 'Draw the state diagram and list the state table for a 3-bit synchronous down counter with D flip-flops.',
         answerMarkdown: [
           '- **State cycle:** `111 -> 110 -> 101 -> 100 -> 011 -> 010 -> 001 -> 000 -> 111`.',
+          '',
           '| Present $Q_2Q_1Q_0$ | Next $Q_2^+Q_1^+Q_0^+$ | $D_2\\ D_1\\ D_0$ |',
           '|---|---|---|',
           '| `111` | `110` | `1 1 0` |',
@@ -1493,7 +1517,7 @@ const dldJan2023Questions: QuestionSolution[] = [
           '| `010` | `001` | `0 0 1` |',
           '| `001` | `000` | `0 0 0` |',
           '| `000` | `111` | `1 1 1` |',
-        ].join('\n\n'),
+        ].join('\n'),
       },
       {
         label: '9(b)',
@@ -1705,6 +1729,7 @@ const dldPyq24to18Sections: ExamSection[] = [
               '| `0101` (5) | `0010` (2) | `1010` (10) | `0111` (7) |',
               '| `0110` (6) | `0011` (3) | `1011` (11) | `1000` (8) |',
               '| `0111` (7) | `0100` (4) | `1100` (12) | `1001` (9) |',
+              '',
               '*(Inputs `0000–0010` and `1101–1111` are don’t-care conditions $X$.)*',
             ].join('\n'),
           },
@@ -1806,7 +1831,7 @@ const dldPyq24to18Sections: ExamSection[] = [
       {
         id: 'pyq24-q8',
         number: 'Q8',
-        title: '4-Input Priority Encoder (D₀ > D₁ > D₂ > D₃)',
+        title: '4-Input Priority Encoder ($D_0 > D_1 > D_2 > D_3$)',
         topic: 'Encoders & HDL',
         totalMarks: 6,
         parts: [
@@ -1822,6 +1847,7 @@ const dldPyq24to18Sections: ExamSection[] = [
               '| `xx10` ($D_1=1$) | `0` | `1` | `1` |',
               '| `x100` ($D_2=1$) | `1` | `0` | `1` |',
               '| `1000` ($D_3=1$) | `1` | `1` | `1` |',
+              '',
               '- **Minimized:** $V = D_0 + D_1 + D_2 + D_3$, $X = D_0\'D_1\'$, $Y = D_0\'(D_1 + D_2\')$.',
             ].join('\n'),
           },
@@ -2433,7 +2459,7 @@ const dldPyq24to18Sections: ExamSection[] = [
       {
         id: 'pyq19a-q6',
         number: 'Q6',
-        title: '4-Input Priority Encoder (D₃ > D₂ > D₁ > D₀)',
+        title: '4-Input Priority Encoder ($D_3 > D_2 > D_1 > D_0$)',
         topic: 'Encoders',
         totalMarks: 6,
         parts: [
@@ -2853,7 +2879,7 @@ const dldPyq24to18Sections: ExamSection[] = [
             marks: 2,
             question: 'Design a 3-bit asynchronous up counter using T Flip-Flops.',
             answerMarkdown:
-              '- Cascade 3 negative-edge T-FFs with $T_0 = T_1 = T_2 = 1$.\n- Apply external `CLK` to FF0, connect $Q_0 \\to \\text{CLK}_1$ and $Q_1 \\to \\text{CLK}_2$ to count `000 -> 001 -> ... -> 111 -> 000`.',
+              '- Cascade 3 negative-edge T-FFs with $T_0 = T_1 = T_2 = 1$.\n- Apply external `CLK` to $\\text{FF}_0$, connect $Q_0 \\to \\text{CLK}_1$ and $Q_1 \\to \\text{CLK}_2$ to count `000 -> 001 -> ... -> 111 -> 000`.',
           },
           {
             label: '9(c)',
@@ -2890,7 +2916,7 @@ const dldPyq24to18Sections: ExamSection[] = [
             marks: 2,
             question: 'Determine the counting sequence of the 2-bit positive-edge T-FF circuit initialized to `00` ($T_0=1,\\ T_1=Q_0$).',
             answerMarkdown:
-              '- Common `CLK` drives both positive-edge T-FFs with $T_0 = 1$ (always toggles) and $T_1 = Q_0$ (toggles when $Q_0=1$).\n- **Sequence (`Q₁Q₀`):** **`00 -> 01 -> 10 -> 11 -> 00`** (2-bit synchronous UP counter).',
+              '- Common `CLK` drives both positive-edge T-FFs with $T_0 = 1$ (always toggles) and $T_1 = Q_0$ (toggles when $Q_0=1$).\n- **Sequence ($Q_1Q_0$):** **`00 -> 01 -> 10 -> 11 -> 00`** (2-bit synchronous UP counter).',
           },
         ],
       },
@@ -3168,7 +3194,7 @@ const dld2018Questions: ExamSection[] = [
           {
             label: '9(c)',
             marks: 2,
-            question: 'How many clock pulses are required to transfer `(1001)₂` through a 4-bit `(i)` SISO and `(ii)` PIPO shift register?',
+            question: 'How many clock pulses are required to transfer $(1001)_2$ through a 4-bit `(i)` SISO and `(ii)` PIPO shift register?',
             answerMarkdown:
               '- **(i) SISO:** **4 clock pulses** to serially load all 4 bits (**7 pulses** total to shift all 4 bits completely out).\n- **(ii) PIPO:** **1 clock pulse** to load and present all 4 bits simultaneously.',
           },
@@ -3235,7 +3261,7 @@ const dld2018Questions: ExamSection[] = [
           {
             label: '1(c)',
             marks: 2,
-            question: 'Represent `(456)₁₀` in 8421 BCD and Excess-3 codes.',
+            question: 'Represent $(456)_{10}$ in 8421 BCD and Excess-3 codes.',
             answerMarkdown:
               '- **8421 BCD:** `0100 0101 0110`.\n- **Excess-3 (`7, 8, 9`):** `0111 1000 1001`.',
           },
@@ -3544,28 +3570,28 @@ const dld2018Questions: ExamSection[] = [
             marks: 2,
             question: 'Convert $(123)_{10}$ to hexadecimal, octal, and binary.',
             answerMarkdown:
-              '- **Binary:** `1111011`₂ · **Octal:** `173`₈ · **Hex:** `7B`₁₆.',
+              '- **Binary:** $(1111011)_2$ · **Octal:** $(173)_8$ · **Hex:** $(7\\text{B})_{16}$.',
           },
           {
             label: 'P1(b)',
             marks: 2,
             question: 'Convert $(356)_{10}$ to hexadecimal, octal, and binary.',
             answerMarkdown:
-              '- **Binary:** `101100100`₂ · **Octal:** `544`₈ · **Hex:** `164`₁₆.',
+              '- **Binary:** $(101100100)_2$ · **Octal:** $(544)_8$ · **Hex:** $(164)_{16}$.',
           },
           {
             label: 'P1(c)',
             marks: 2,
             question: 'Convert $(1063)_{10}$ to hexadecimal, octal, and binary.',
             answerMarkdown:
-              '- **Binary:** `10000100111`₂ · **Octal:** `2047`₈ · **Hex:** `427`₁₆.',
+              '- **Binary:** $(10000100111)_2$ · **Octal:** $(2047)_8$ · **Hex:** $(427)_{16}$.',
           },
           {
             label: 'P1(d)',
             marks: 2,
             question: 'Convert $(725.25)_{10}$ to hexadecimal, octal, and binary.',
             answerMarkdown:
-              '- **Binary:** `1011010101.01`₂ · **Octal:** `1325.2`₈ · **Hex:** `2D5.4`₁₆.',
+              '- **Binary:** $(1011010101.01)_2$ · **Octal:** $(1325.2)_8$ · **Hex:** $(2\\text{D}5.4)_{16}$.',
           },
         ],
       },
@@ -3579,23 +3605,23 @@ const dld2018Questions: ExamSection[] = [
           {
             label: 'P2(a)',
             marks: 2,
-            question: 'Add and subtract `(1111)₂` and `(1001)₂`.',
+            question: 'Add and subtract $(1111)_2$ and $(1001)_2$.',
             answerMarkdown:
-              '- **Sum:** `1111 + 1001 = 11000₂` (`24`). **Diff:** `1111 - 1001 = 0110₂` (`6`).',
+              '- **Sum:** $1111_2 + 1001_2 = 11000_2$ ($24_{10}$). **Diff:** $1111_2 - 1001_2 = 0110_2$ ($6_{10}$).',
           },
           {
             label: 'P2(b)',
             marks: 2,
-            question: 'Add and subtract `(1101001)₂` and `(110110)₂`.',
+            question: 'Add and subtract $(1101001)_2$ and $(110110)_2$.',
             answerMarkdown:
-              '- **Sum:** `1101001 + 0110110 = 10011111₂` (`159`). **Diff:** `1101001 - 0110110 = 0110011₂` (`51`).',
+              '- **Sum:** $1101001_2 + 0110110_2 = 10011111_2$ ($159_{10}$). **Diff:** $1101001_2 - 0110110_2 = 0110011_2$ ($51_{10}$).',
           },
           {
             label: 'P2(c)',
             marks: 2,
-            question: 'Add and subtract `(100010)₂` and `(11101)₂`.',
+            question: 'Add and subtract $(100010)_2$ and $(11101)_2$.',
             answerMarkdown:
-              '- **Sum:** `100010 + 011101 = 111111₂` (`63`). **Diff:** `100010 - 011101 = 000101₂` (`5`).',
+              '- **Sum:** $100010_2 + 011101_2 = 111111_2$ ($63_{10}$). **Diff:** $100010_2 - 011101_2 = 000101_2$ ($5_{10}$).',
           },
         ],
       },
@@ -3669,7 +3695,7 @@ const dld2018Questions: ExamSection[] = [
           {
             label: 'P6',
             marks: 2,
-            question: 'Represent `(542)₁₀` in BCD and 8421 BCD code.',
+            question: 'Represent $(542)_{10}$ in BCD and 8421 BCD code.',
             answerMarkdown:
               '- Standard BCD and 8421 BCD are identical weighted codes: **`0101 0100 0010`**.',
           },
@@ -3706,7 +3732,7 @@ const dld2018Questions: ExamSection[] = [
             marks: 2,
             question: 'Find the 16’s complement of $(\\text{BABA})_{16}$.',
             answerMarkdown:
-              '- 15’s complement (`FFFF - BABA`) = `4545`; add 1 $\\implies$ **16’s complement = `(4546)₁₆`**.',
+              '- 15’s complement ($\\text{FFFF}_{16} - \\text{BABA}_{16}$) $= 4545_{16}$; add $1 \\implies$ **16’s complement $= (4546)_{16}$**.',
           },
         ],
       },
